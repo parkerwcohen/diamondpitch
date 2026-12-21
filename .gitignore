@@ -1,0 +1,13 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.local
+*.log
+# Cached provider data (MLB feeds are not ours to redistribute; never commit them)
+data/cache/
+supabase/.temp/
+supabase/.branches/
+test-results/
+playwright-report/

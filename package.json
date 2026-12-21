@@ -1,0 +1,37 @@
+{
+  "name": "diamond-pitch",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:all": "vitest run",
+    "typecheck": "tsc -b",
+    "db:start": "SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "seed:league": "tsx scripts/seed-league.ts",
+    "worker": "tsx apps/worker/src/cli.ts",
+    "replay": "tsx apps/worker/src/cli.ts replay",
+    "dev": "npm run dev -w @dp/web",
+    "e2e": "npm run e2e -w @dp/web"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "supabase": "^3.7.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "zod": "^3.25.76"
+  }
+}
