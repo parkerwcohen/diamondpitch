@@ -1,0 +1,133 @@
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  color:#f8fbff;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255,95,165,.18), transparent 18%),
+    radial-gradient(circle at 90% 15%, rgba(101,201,255,.18), transparent 18%),
+    linear-gradient(180deg,#0d1227 0%,#15103a 100%);
+}
+.wrap{max-width:1240px;margin:0 auto;padding:24px}
+.eyebrow{font-size:.78rem;font-weight:900;letter-spacing:.14em;color:#ffd75c;text-transform:uppercase;margin:0 0 10px}
+h1,h2{margin:0}
+.home-head{display:flex;justify-content:flex-start;align-items:end;margin-bottom:16px}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.game-card{
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;
+  padding:20px;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+  box-shadow:0 18px 44px rgba(0,0,0,.22);
+  cursor:pointer;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.game-card:hover{transform:translateY(-2px);border-color:rgba(255,215,92,.52)}
+.game-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.team-mini{display:flex;align-items:center;gap:10px}
+.team-mini img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.06);padding:6px}
+.team-mini-name{font-weight:900}
+.game-time{font-size:.9rem;color:#c8d3ff}
+.game-park{font-size:.9rem;color:#c8d3ff;margin-top:8px}
+.home-status{margin-top:14px;color:#c8d3ff}
+.view{display:none}.view.active{display:block}
+.back-btn{
+  background:none;border:0;color:#8ad9ff;font-weight:900;padding:0;margin:0 0 14px;cursor:pointer;font-size:1rem
+}
+.hero-game{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;
+  border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:24px;
+  background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  box-shadow:0 18px 44px rgba(0,0,0,.22);
+}
+.team-side{display:flex;align-items:center;gap:16px}
+.team-side.right{justify-content:flex-end}
+.team-logo{width:94px;height:94px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:50%;padding:12px}
+.team-name{font-size:1.35rem;font-weight:900}
+.team-sub{color:#ced7ff;margin-top:6px}
+.vs-block{text-align:center}
+.game-badge{
+  display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.1);font-weight:900;margin-bottom:12px
+}
+.vs-text{font-size:1.7rem;font-weight:900;margin-bottom:8px}
+.timer-label,.countdown-sub{color:#ced7ff}
+.countdown-clock{font-size:clamp(2rem,4vw,3.5rem);font-weight:900;margin:8px 0}
+.live-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}
+.score-panel,.pick-panel,.lineups-panel{
+  border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:22px;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+  box-shadow:0 18px 44px rgba(0,0,0,.22);
+}
+.panel-title{font-weight:900;font-size:1.05rem;margin-bottom:14px}
+.score-grid{display:grid;gap:14px}
+.score-row{
+  display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(101,201,255,.16),rgba(155,123,255,.12))
+}
+.score-row strong{font-size:2rem}
+.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.meta-card{padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.meta-card span{display:block;color:#ced7ff;font-size:.82rem;margin-bottom:6px}
+.current-play{margin-top:16px;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.player-strip{display:flex;align-items:center;gap:12px}
+.live-headshot{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.15)}
+.hidden{display:none!important}
+.current-name{font-weight:900}
+.current-sub{color:#ced7ff;margin-top:4px}
+.play-text{margin-top:12px;line-height:1.5}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick-btn{
+  border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  color:#fff;font-weight:900;cursor:pointer
+}
+.pick-btn.active{border-color:rgba(255,215,92,.66);background:linear-gradient(135deg,rgba(255,215,92,.20),rgba(255,95,165,.16))}
+.pick-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.action-btn{
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:13px 15px;font-weight:900;cursor:pointer
+}
+.action-btn.primary{background:linear-gradient(135deg,#ffd75c,#ffb250);color:#221b3d;border:0}
+.status-box{
+  margin-top:14px;padding:14px 15px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#d3dcff;line-height:1.45
+}
+.status-box.secondary{background:rgba(255,255,255,.04)}
+.odds-title{margin-top:18px}
+.odds-header{font-weight:900;margin-bottom:10px}
+.odds-row{display:grid;grid-template-columns:118px 1fr 50px;align-items:center;gap:10px;margin-top:12px}
+.bar-shell{height:16px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.bar{height:100%;width:0%;border-radius:999px}
+.red{background:linear-gradient(90deg,#ff6b8e,#ffa0b6)}
+.blue{background:linear-gradient(90deg,#69b8ff,#8edbff)}
+.green{background:linear-gradient(90deg,#60e58f,#88ffc0)}
+.gold{background:linear-gradient(90deg,#ffd75c,#ffb250)}
+.odds-note{margin-top:14px;color:#ced7ff;line-height:1.5}
+.lineups-panel{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lineup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.small-logo{width:36px;height:36px;object-fit:contain}
+.player-list{display:grid;gap:12px}
+.player-card{
+  display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;
+  border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px;background:rgba(255,255,255,.04);cursor:pointer
+}
+.player-card:hover,.player-card.active{border-color:rgba(101,201,255,.52)}
+.player-img{
+  width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)
+}
+.player-fallback{
+  width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;background:linear-gradient(135deg,rgba(101,201,255,.22),rgba(255,95,165,.18))
+}
+.player-name{font-weight:900}
+.player-meta{font-size:.9rem;color:#ced7ff;margin-top:4px}
+.bvp-badge{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,.06);font-size:.75rem;font-weight:900}
+@media (max-width:980px){
+  .hero-game,.live-layout,.lineups-panel{grid-template-columns:1fr}
+  .team-side.right{justify-content:flex-start}
+  .meta-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:700px){
+  .wrap{padding:16px}
+  .games-grid,.pick-grid,.meta-grid{grid-template-columns:1fr}
+  .odds-row{grid-template-columns:1fr}
+}

@@ -1,0 +1,220 @@
+{
+  "game": {
+    "gamePk": 823244,
+    "date": "2026-03-25",
+    "away": "NYY",
+    "home": "SF",
+    "awayName": "New York Yankees",
+    "homeName": "San Francisco Giants",
+    "park": "Oracle Park",
+    "status": "pregame",
+    "startTimeET": "2026-03-25T20:05:00-04:00",
+    "starters": {
+      "NYY": {
+        "name": "Max Fried",
+        "throws": "L",
+        "era_2025": 2.86,
+        "xwoba_allowed_2025": 0.287
+      },
+      "SF": {
+        "name": "Logan Webb",
+        "throws": "R",
+        "era_2025": 3.22,
+        "xwoba_allowed_2025": 0.295
+      }
+    }
+  },
+  "modelRules": {
+    "bvpBlendIfPAAtLeast": 8,
+    "bvpWeight": 0.35,
+    "fallbackWeight": 0.65
+  },
+  "projectedLineups": {
+    "NYY": [
+      {
+        "name": "Trent Grisham",
+        "mode": "fallback_or_light_bvp",
+        "notes": "Projected leadoff CF; official lineup still TBD"
+      },
+      {
+        "name": "Aaron Judge",
+        "mode": "blend",
+        "bvp": {
+          "pa": 9,
+          "ab": 7,
+          "h": 3,
+          "hr": 2,
+          "bb": 2,
+          "k": 3,
+          "avg": 0.429,
+          "obp": 0.556,
+          "slg": 1.429
+        }
+      },
+      {
+        "name": "Cody Bellinger",
+        "mode": "blend",
+        "bvp": {
+          "pa": 30,
+          "ab": 29,
+          "h": 6,
+          "hr": 0,
+          "bb": 1,
+          "k": 4,
+          "avg": 0.207,
+          "obp": 0.233,
+          "slg": 0.241
+        }
+      },
+      {
+        "name": "Ben Rice",
+        "mode": "fallback_split",
+        "splitVsRHP_2025": {
+          "pa": 411,
+          "avg": 0.269,
+          "hr": 19,
+          "obp": 0.356,
+          "slg": 0.504,
+          "ops": 0.86
+        }
+      },
+      {
+        "name": "Giancarlo Stanton",
+        "mode": "fallback_or_light_bvp",
+        "bvp": {
+          "pa": 6,
+          "ab": 6,
+          "h": 1,
+          "hr": 0,
+          "bb": 0,
+          "k": 1,
+          "avg": 0.167,
+          "obp": 0.167,
+          "slg": 0.167
+        }
+      },
+      {
+        "name": "Jazz Chisholm Jr.",
+        "mode": "blend",
+        "bvp": {
+          "pa": 14,
+          "ab": 13,
+          "h": 3,
+          "hr": 0,
+          "bb": 1,
+          "k": 7,
+          "avg": 0.231,
+          "obp": 0.286,
+          "slg": 0.231
+        }
+      },
+      {
+        "name": "Ryan McMahon",
+        "mode": "fallback",
+        "notes": "Projected 3B; use handedness split fallback until official lineup/posts update"
+      },
+      {
+        "name": "Jose Caballero",
+        "mode": "fallback_or_light_bvp",
+        "bvp": {
+          "pa": 3,
+          "ab": 3,
+          "h": 0,
+          "hr": 0,
+          "bb": 0,
+          "k": 0,
+          "avg": 0.0,
+          "obp": 0.0,
+          "slg": 0.0
+        }
+      },
+      {
+        "name": "Austin Wells",
+        "mode": "fallback_split",
+        "splitVsRHP_2025": {
+          "pa": 311,
+          "avg": 0.209,
+          "hr": 15
+        }
+      }
+    ],
+    "SF": [
+      {
+        "name": "Heliot Ramos",
+        "mode": "fallback",
+        "notes": "Projected leadoff LF; use split vs LHP if you have it"
+      },
+      {
+        "name": "Rafael Devers",
+        "mode": "blend",
+        "bvp": {
+          "pa": 9,
+          "ab": 9,
+          "h": 3,
+          "hr": 1,
+          "bb": 0,
+          "k": 2,
+          "avg": 0.333,
+          "obp": 0.333,
+          "slg": 0.667
+        }
+      },
+      {
+        "name": "Matt Chapman",
+        "mode": "fallback",
+        "notes": "Use split vs LHP if available"
+      },
+      {
+        "name": "Willy Adames",
+        "mode": "fallback_split",
+        "splitVsRHP_2025_reference_only": {
+          "pa": 506,
+          "avg": 0.233,
+          "hr": 20
+        },
+        "notes": "Tonight faces a lefty, so replace with vs-LHP split when you have it"
+      },
+      {
+        "name": "Luis Arraez",
+        "mode": "blend",
+        "bvp": {
+          "pa": 13,
+          "ab": 11,
+          "h": 4,
+          "hr": 0,
+          "bb": 1,
+          "hbp": 1,
+          "k": 1,
+          "avg": 0.364,
+          "obp": 0.462,
+          "slg": 0.364
+        }
+      },
+      {
+        "name": "Jerar Encarnacion",
+        "mode": "fallback",
+        "notes": "Projected DH"
+      },
+      {
+        "name": "Jung Hoo Lee",
+        "mode": "fallback_split",
+        "splitVsRHP_2025_reference_only": {
+          "pa": 451,
+          "avg": 0.275,
+          "hr": 5
+        },
+        "notes": "Tonight faces a lefty, so replace with vs-LHP split when you have it"
+      },
+      {
+        "name": "Harrison Bader",
+        "mode": "fallback",
+        "notes": "Projected CF"
+      },
+      {
+        "name": "Patrick Bailey",
+        "mode": "fallback",
+        "notes": "Projected C"
+      }
+    ]
+  }
+}

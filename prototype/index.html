@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diamond Pitch Gameday</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section id="homeView" class="view active">
+      <div class="home-head">
+        <div>
+          <p class="eyebrow">TODAY'S GAMES</p>
+          <h1>Diamond Pitch</h1>
+        </div>
+      </div>
+      <div id="gamesGrid" class="games-grid"></div>
+      <div id="homeStatus" class="home-status">Loading today's MLB games...</div>
+    </section>
+
+    <section id="gameView" class="view">
+      <div class="game-top">
+        <button id="backBtn" class="back-btn">← Games</button>
+      </div>
+
+      <section class="hero-game">
+        <div class="team-side">
+          <img id="awayLogo" class="team-logo" alt="Away logo" />
+          <div>
+            <div id="awayName" class="team-name">Away</div>
+            <div id="awayRecord" class="team-sub">Away team</div>
+          </div>
+        </div>
+
+        <div class="vs-block">
+          <div id="gameBadge" class="game-badge">Pregame</div>
+          <div class="vs-text">@</div>
+          <div id="timerLabel" class="timer-label">Time until first pitch</div>
+          <div id="countdownClock" class="countdown-clock">--:--:--</div>
+          <div id="countdownSub" class="countdown-sub">Tonight at 8:05 PM ET</div>
+        </div>
+
+        <div class="team-side right">
+          <div>
+            <div id="homeName" class="team-name">Home</div>
+            <div id="homeRecord" class="team-sub">Home team</div>
+          </div>
+          <img id="homeLogo" class="team-logo" alt="Home logo" />
+        </div>
+      </section>
+
+      <section class="live-layout">
+        <div class="score-panel">
+          <div class="panel-title">Live game</div>
+          <div class="score-grid">
+            <div class="score-row"><span id="awayScoreLabel">Away</span><strong id="awayScore">0</strong></div>
+            <div class="score-row"><span id="homeScoreLabel">Home</span><strong id="homeScore">0</strong></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-card"><span>Inning</span><strong id="inning">-</strong></div>
+            <div class="meta-card"><span>Count</span><strong id="count">-</strong></div>
+            <div class="meta-card"><span>Outs</span><strong id="outs">-</strong></div>
+            <div class="meta-card"><span>Bases</span><strong id="bases">-</strong></div>
+          </div>
+          <div class="current-play">
+            <div class="player-strip">
+              <img id="currentBatterImg" class="live-headshot hidden" alt="Current batter" />
+              <div>
+                <div id="currentBatter" class="current-name">Current batter</div>
+                <div id="currentPitcher" class="current-sub">Pitcher: -</div>
+              </div>
+            </div>
+            <div id="playText" class="play-text">Waiting for game data...</div>
+          </div>
+        </div>
+
+        <div class="pick-panel">
+          <div class="panel-title">At-bat pick</div>
+          <div class="pick-grid">
+            <button class="pick-btn" data-pick="strikeout">Strikeout</button>
+            <button class="pick-btn" data-pick="in_play_out">In Play - Out</button>
+            <button class="pick-btn" data-pick="on_base">On Base</button>
+            <button class="pick-btn" data-pick="home_run">Home Run</button>
+          </div>
+          <div class="pick-actions">
+            <button id="lockBtn" class="action-btn primary">Lock Pick</button>
+            <button id="watchBtn" class="action-btn">Watch At-Bat</button>
+            <button id="refreshBtn" class="action-btn">Refresh</button>
+          </div>
+          <div id="predictionStatus" class="status-box">Choose one of the 4 outcomes.</div>
+
+          <div class="panel-title odds-title">Odds</div>
+          <div id="oddsHeader" class="odds-header">Select a hitter</div>
+          <div class="odds-row"><span>Strikeout</span><div class="bar-shell"><div id="barStrikeout" class="bar red"></div></div><strong id="pctStrikeout">0%</strong></div>
+          <div class="odds-row"><span>In Play - Out</span><div class="bar-shell"><div id="barOut" class="bar blue"></div></div><strong id="pctOut">0%</strong></div>
+          <div class="odds-row"><span>On Base</span><div class="bar-shell"><div id="barOnBase" class="bar green"></div></div><strong id="pctOnBase">0%</strong></div>
+          <div class="odds-row"><span>Home Run</span><div class="bar-shell"><div id="barHr" class="bar gold"></div></div><strong id="pctHr">0%</strong></div>
+          <div id="oddsNote" class="odds-note">Tonight's Yankees-Giants odds are built from your dataset.</div>
+          <div id="resolvedStatus" class="status-box secondary">No at-bat resolved yet.</div>
+        </div>
+      </section>
+
+      <section class="lineups-panel">
+        <div class="lineup-col">
+          <div class="lineup-head"><img id="awaySmallLogo" class="small-logo" alt="Away small logo" /><h2>Projected Yankees</h2></div>
+          <div id="awayLineup" class="player-list"></div>
+        </div>
+        <div class="lineup-col">
+          <div class="lineup-head"><img id="homeSmallLogo" class="small-logo" alt="Home small logo" /><h2>Projected Giants</h2></div>
+          <div id="homeLineup" class="player-list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
