@@ -1,6 +1,6 @@
 # Diamond Pitch — Implementation Plan
 
-_Status: DRAFT, waiting for approval (2026-12-21)_
+_Status: APPROVED 2026-12-21. Phase 1 done · Phase 2 done (see PHASE2_REPORT.md)_
 
 ## 1. Architecture
 
@@ -86,7 +86,7 @@ MLB Stats API `result.eventType` → outcome. Every row gets a unit test. **Veri
 | HIT | `single`, `double`, `triple` |
 | HOME RUN | `home_run` (incl. inside-the-park) |
 | IN-PLAY OUT | `field_out` (ground/fly/line/pop), `grounded_into_double_play`, `double_play`, `triple_play`, `grounded_into_triple_play` |
-| **Decision needed** | `force_out`, `fielders_choice_out` (see question 1) |
+| IN-PLAY OUT (approved) | `force_out`, `fielders_choice_out` |
 | **HOLD** (don't settle yet) | `os_ruling_pending_primary`, `os_ruling_pending_prior`: official scorer hasn't ruled; settle when the final code arrives |
 | VOID | `hit_by_pitch`, `field_error`, `fielders_choice` (no out), `catcher_interf`, `batter_interference`, `fan_interference`, `sac_fly`, `sac_fly_double_play`, `sac_bunt`, `sac_bunt_double_play`; PA cut short by `caught_stealing_*`, `pickoff_*`, `pickoff_caught_stealing_*`, `cs_double_play`, `runner_double_play`, `other_out`, `runner_interference`; anything unknown (logged as a data-quality flag) |
 | Not a PA result (ignored for settlement) | `pitcher_step_off`, `mound_visit`, `batter_timeout`, `no_pitch`, `forced_balk`, `balk`, `wild_pitch`, `passed_ball`, `stolen_base*`, `defensive_indiff`, `runner_placed`, substitutions, `injury`, `ejection`, `game_advisory`, `at_bat_start`, `error`, `pickoff_error_*`, `other_advance`, `fielder_interference`, `batter_turn`, `umpire_substitution`, `pitcher_switch` |

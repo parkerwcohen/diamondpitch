@@ -1,0 +1,33 @@
+{
+  "name": "@dp/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "@supabase/supabase-js": "^2",
+    "pg": "*",
+    "zod": "^3",
+    "@dp/core": "*",
+    "@dp/baseball": "*",
+    "@dp/odds": "*",
+    "@dp/providers": "*",
+    "@dp/worker": "*"
+  }
+}

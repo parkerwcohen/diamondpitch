@@ -1,6 +1,6 @@
 // Usage: npm run seed:league -- 2024 2025
-import { makePool } from "../apps/worker/src/db.js";
-import { fetchLeagueTotals, storeLeagueTotals } from "../apps/worker/src/league.js";
+import { makePool } from "../apps/worker/src/db";
+import { fetchLeagueTotals, storeLeagueTotals } from "../apps/worker/src/league";
 
 const seasons = process.argv.slice(2).map(Number).filter(Boolean);
 const pool = makePool();

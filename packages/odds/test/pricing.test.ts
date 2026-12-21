@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OUTCOMES } from "@dp/baseball";
-import { DEFAULT_ODDS_CONFIG, expectedPoints, inputsHash, leagueAverageProbabilities, price, type RawProbabilities } from "../src/index.js";
+import { DEFAULT_ODDS_CONFIG, expectedPoints, inputsHash, leagueAverageProbabilities, price, type RawProbabilities } from "../src/index";
 
 const RAW: RawProbabilities = { STRIKEOUT: 0.22, WALK: 0.085, IN_PLAY_OUT: 0.445, HIT: 0.195, HOME_RUN: 0.03, VOID: 0.025 };
 

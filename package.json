@@ -13,7 +13,7 @@
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
     "test:all": "vitest run",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json --noEmit",
     "db:start": "SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

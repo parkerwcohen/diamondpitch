@@ -5,23 +5,12 @@
  *   npm run worker -- schedule --date 2025-09-20          import a day's schedule
  * Options: --from <atBatIndex>  --pregame <seconds>  --run <id>  --outage <atBatIndex>:<seconds>
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { fetchFeed, fetchSchedule, MlbLiveSource, parseFeed, ReplaySource, type GameEventSource } from "@dp/providers";
-import { makePool } from "./db.js";
-import { GameEngine } from "./engine.js";
-import { LeagueAverageOddsProvider } from "./odds-provider.js";
-
-const CACHE = new URL("../../../data/cache/", import.meta.url);
-
-export async function loadFeedCached(gamePk: string) {
-  const file = new URL(`${gamePk}.json`, CACHE);
-  if (existsSync(file)) return parseFeed(JSON.parse(readFileSync(file, "utf8")));
-  const feed = await fetchFeed(gamePk);
-  mkdirSync(CACHE, { recursive: true });
-  writeFileSync(file, JSON.stringify(feed));
-  return feed;
-}
+import { fetchSchedule, MlbLiveSource, ReplaySource, type GameEventSource } from "@dp/providers";
+import { makePool } from "./db";
+import { GameEngine } from "./engine";
+import { LeagueAverageOddsProvider } from "./odds-provider";
+import { loadFeedCached } from "./feed-cache";
 
 async function main() {
   const [cmd = "help", ...rest] = process.argv.slice(2);

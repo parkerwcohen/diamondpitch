@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #05080f;
+  --color-navy-950: #070c18;
+  --color-navy-900: #0c1426;
+  --color-navy-800: #131e36;
+  --color-navy-700: #1d2b4a;
+  --color-line: #24324f;
+  --color-muted: #8a97b3;
+  --color-win: #22c55e;
+  --color-loss: #ef4444;
+  --color-live: #f43f5e;
+  --color-accent: #60a5fa;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { background: var(--color-ink); color-scheme: dark; }
+body { -webkit-tap-highlight-color: transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes flash-win { 0% { box-shadow: 0 0 0 0 rgb(34 197 94 / .7); } 100% { box-shadow: 0 0 0 18px rgb(34 197 94 / 0); } }
+.anim-pop { animation: pop .25s ease-out; }
+.anim-win { animation: flash-win .9s ease-out 2; }
+/* Every animation can be turned off, and never blocks input. */
+@media (prefers-reduced-motion: reduce) { .anim-pop, .anim-win { animation: none; } }
+html[data-motion="off"] .anim-pop, html[data-motion="off"] .anim-win { animation: none; }

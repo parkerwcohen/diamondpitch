@@ -2,7 +2,7 @@ import { z } from "zod";
 import type {
   AtBatResultEvent, AtBatStartEvent, BatterChangeEvent, GameEvent, GameInfoEvent, GameStatus,
   PitchEvent, PitcherChangeEvent, PlayerRef, Runners, ScheduledGame, Scoreboard, TeamRef,
-} from "./types.js";
+} from "./types";
 
 /**
  * MLB Stats API adapter (development data source).
@@ -172,12 +172,19 @@ export function feedToEvents(feed: MlbFeed): GameEvent[] {
     });
 
     const evs = [...play.playEvents].sort((x, y) => x.index - y.index);
-    const phSub = evs.find((e) => e.details.eventType === "offensive_substitution" && e.position?.code === "11" && e.replacedPlayer);
-    const pitchingSub = evs.find((e) => e.details.eventType === "pitching_substitution");
+    const startMs = Date.parse(a.startTime);
+    // Substitutions announced before the at-bat opened are part of its opening matchup;
+    // only those announced after it opened become BATTER_CHANGE / PITCHER_CHANGE events.
+    const isPH = (e: (typeof evs)[number]) => e.details.eventType === "offensive_substitution" && e.position?.code === "11" && !!e.player;
+    const isPC = (e: (typeof evs)[number]) => e.details.eventType === "pitching_substitution" && !!e.player;
+    const before = (e: (typeof evs)[number]) => e.startTime !== undefined && Date.parse(e.startTime) <= startMs;
+    const phAfter = evs.filter((e) => isPH(e) && !before(e));
+    const pcAfter = evs.filter((e) => isPC(e) && !before(e));
+    const phBefore = evs.filter((e) => isPH(e) && before(e)).at(-1);
 
     // Who was due up / on the mound when this at-bat opened.
-    const startBatterId = phSub?.replacedPlayer?.id ?? play.matchup.batter.id;
-    const startPitcherId = pitchingSub && lastPitcherForHalf[half] !== undefined ? lastPitcherForHalf[half]! : play.matchup.pitcher.id;
+    const startBatterId = phAfter[0]?.replacedPlayer?.id ?? phBefore?.player?.id ?? play.matchup.batter.id;
+    const startPitcherId = pcAfter.length && lastPitcherForHalf[half] !== undefined ? lastPitcherForHalf[half]! : play.matchup.pitcher.id;
 
     out.push({
       kind: "AT_BAT_START",
@@ -216,15 +223,15 @@ export function feedToEvents(feed: MlbFeed): GameEvent[] {
           isPitch: false, isIntentionalBall: code === "VB", callCode: code,
           description: e.details.description ?? "", scoreboard: sb(balls, strikes, c.outs ?? outs),
         } satisfies PitchEvent);
-      } else if (e === phSub || (e.details.eventType === "offensive_substitution" && e.position?.code === "11" && e.player)) {
+      } else if (phAfter.includes(e)) {
         out.push({
           kind: "BATTER_CHANGE", idempotencyKey: key, providerGameId: pk, providerTs: ts, atBatIndex: i,
           batter: playerRef(feed, e.player!.id),
         } satisfies BatterChangeEvent);
-      } else if (e.details.eventType === "pitching_substitution" && e.player) {
+      } else if (pcAfter.includes(e)) {
         out.push({
           kind: "PITCHER_CHANGE", idempotencyKey: key, providerGameId: pk, providerTs: ts, atBatIndex: i,
-          pitcher: playerRef(feed, e.player.id),
+          pitcher: playerRef(feed, e.player!.id),
         } satisfies PitcherChangeEvent);
       }
     }

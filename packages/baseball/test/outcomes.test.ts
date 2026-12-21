@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENT_CODE_RULES, NON_TERMINAL_CODES, settleResultCode, isOutcome } from "../src/index.js";
+import { EVENT_CODE_RULES, NON_TERMINAL_CODES, settleResultCode, isOutcome } from "../src/index";
 
 // The spec's shorthand codes, mapped to the MLB Stats API eventType that represents each.
 const SPEC_CASES: Array<[string, string, string]> = [

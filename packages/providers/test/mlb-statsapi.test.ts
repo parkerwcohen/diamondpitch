@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { feedToEvents, gameInfoFromFeed, mapStatus, parseFeed } from "../src/index.js";
-import { makeFeed } from "./fixture.js";
+import { feedToEvents, gameInfoFromFeed, mapStatus, parseFeed } from "../src/index";
+import { makeFeed } from "./fixture";
 
 describe("feedToEvents (fixture)", () => {
   const events = feedToEvents(parseFeed(makeFeed({ includeCurrent: true })));
@@ -79,5 +79,17 @@ describe.skipIf(!existsSync(REAL))("feedToEvents (real 2025 game, cached locally
     expect(new Set(keys).size).toBe(keys.length);
     const last = events.filter((e) => e.kind === "AT_BAT_RESULT").at(-1)!;
     expect(last.scoreboard).toBeDefined();
+  });
+});
+
+describe("substitutions announced before the at-bat opens", () => {
+  it("are folded into the opening matchup (no change events)", () => {
+    const raw = makeFeed();
+    const play = (raw.liveData.plays.allPlays as Array<{ playEvents: Array<{ startTime: string }>; about: { startTime: string } }>)[2]!;
+    play.playEvents[0]!.startTime = new Date(Date.parse(play.about.startTime) - 5000).toISOString(); // PH before start
+    const events = feedToEvents(parseFeed(raw));
+    const start = events.find((e) => e.kind === "AT_BAT_START" && e.atBatIndex === 2);
+    expect(start && start.kind === "AT_BAT_START" && start.batter.providerId).toBe("4");
+    expect(events.some((e) => e.kind === "BATTER_CHANGE")).toBe(false);
   });
 });

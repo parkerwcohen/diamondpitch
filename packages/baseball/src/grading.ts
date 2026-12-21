@@ -1,4 +1,4 @@
-import type { Outcome } from "./outcomes.js";
+import type { Outcome } from "./outcomes";
 
 /** What the at-bat settled as, from the grader's point of view. */
 export type FinalResult = { kind: "OUTCOME"; outcome: Outcome } | { kind: "VOID"; reason: string };

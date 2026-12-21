@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MlbLiveSource, parseFeed, ReplaySource, type FeedHealthUpdate, type GameEvent } from "../src/index.js";
-import { makeFeed } from "./fixture.js";
+import { MlbLiveSource, parseFeed, ReplaySource, type FeedHealthUpdate, type GameEvent } from "../src/index";
+import { makeFeed } from "./fixture";
 
 function fakeClock(start = Date.UTC(2026, 11, 21, 18, 0, 0)) {
   let t = start;

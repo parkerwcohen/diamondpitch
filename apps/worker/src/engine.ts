@@ -6,7 +6,7 @@ import {
 import type { MarketState } from "@dp/core";
 import { inputsHash, price, type OddsConfig } from "@dp/odds";
 import type { FeedHealthUpdate, GameEvent, PlayerRef, Scoreboard, TeamRef, VenueRef } from "@dp/providers";
-import type { OddsProvider } from "./odds-provider.js";
+import type { OddsProvider } from "./odds-provider";
 
 export interface EngineOptions {
   odds: OddsProvider;

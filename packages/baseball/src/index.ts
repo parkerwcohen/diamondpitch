@@ -1,3 +1,3 @@
-export * from "./outcomes.js";
-export * from "./at-bat-machine.js";
-export * from "./grading.js";
+export * from "./outcomes";
+export * from "./at-bat-machine";
+export * from "./grading";

@@ -1,5 +1,5 @@
-import { feedToEvents, gameInfoFromFeed, type MlbFeed } from "./mlb-statsapi.js";
-import type { FeedHealthUpdate, GameEvent, GameEventSource } from "./types.js";
+import { feedToEvents, gameInfoFromFeed, type MlbFeed } from "./mlb-statsapi";
+import type { FeedHealthUpdate, GameEvent, GameEventSource } from "./types";
 
 export interface ReplayOptions {
   /** 1 = real time, 30 = thirty times faster. Infinity = no waiting (tests). */

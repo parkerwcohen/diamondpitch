@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type pg from "pg";
-import { atBat, ledgerFor, makeEngine, makeTestPool, newFan, scriptedGame } from "./helpers.js";
-import type { GameEngine } from "../src/engine.js";
+import { atBat, ledgerFor, makeEngine, makeTestPool, newFan, scriptedGame } from "./helpers";
+import type { GameEngine } from "../src/engine";
 
 let pool: pg.Pool;
 let engine: GameEngine;

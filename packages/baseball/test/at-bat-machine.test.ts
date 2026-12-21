@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialAtBat, transition, type AtBatEvent, type AtBatState } from "../src/index.js";
+import { initialAtBat, transition, type AtBatEvent, type AtBatState } from "../src/index";
 
 const T0 = "2025-09-01T23:00:00.000Z";
 const T1 = "2025-09-01T23:00:20.000Z";

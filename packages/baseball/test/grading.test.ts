@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradePrediction, isLate, ledgerEntriesFor, type GradablePrediction } from "../src/index.js";
+import { gradePrediction, isLate, ledgerEntriesFor, type GradablePrediction } from "../src/index";
 
 const LOCK = "2025-09-01T23:00:20.000Z";
 const pick = (over: Partial<GradablePrediction> = {}): GradablePrediction => ({

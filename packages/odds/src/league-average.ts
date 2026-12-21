@@ -1,4 +1,4 @@
-import type { RawProbabilities } from "./pricing.js";
+import type { RawProbabilities } from "./pricing";
 
 /** Season totals for the whole league (from the provider's team stats). */
 export interface LeagueTotals {

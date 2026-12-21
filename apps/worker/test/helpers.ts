@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { feedToEvents, parseFeed, type GameEvent, type GameInfoEvent } from "@dp/providers";
-import { GameEngine } from "../src/engine.js";
-import { LeagueAverageOddsProvider } from "../src/odds-provider.js";
-import { makeFeed } from "../../../packages/providers/test/fixture.js";
+import { GameEngine } from "../src/engine";
+import { LeagueAverageOddsProvider } from "../src/odds-provider";
+import { makeFeed } from "../../../packages/providers/test/fixture";
 
 // Well-known local-development defaults printed by `supabase status` (not secrets).
 export const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";

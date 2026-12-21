@@ -1,5 +1,5 @@
 import type { MarketState } from "@dp/core";
-import { settleResultCode, type Outcome } from "./outcomes.js";
+import { settleResultCode, type Outcome } from "./outcomes";
 
 /**
  * The at-bat state machine. Pure: (state, event) -> (new state, effects).

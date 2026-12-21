@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // DB test files share one local Postgres (and the race test is timing-sensitive): run files one at a time.
+    fileParallelism: false,
     projects: [
       {
         test: {
@@ -15,8 +17,6 @@ export default defineConfig({
           name: "db",
           include: ["**/*.db.test.ts"],
           exclude: ["**/node_modules/**"],
-          // DB tests share one local Postgres; run files one at a time.
-          fileParallelism: false,
           testTimeout: 60_000,
           hookTimeout: 60_000,
         },

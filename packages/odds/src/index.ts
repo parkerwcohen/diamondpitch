@@ -1,2 +1,2 @@
-export * from "./pricing.js";
-export * from "./league-average.js";
+export * from "./pricing";
+export * from "./league-average";

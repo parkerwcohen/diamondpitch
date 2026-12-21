@@ -1,5 +1,5 @@
-import { feedToEvents, fetchFeed, gameInfoFromFeed, mapStatus, type MlbFeed } from "./mlb-statsapi.js";
-import type { FeedHealthUpdate, GameEvent, GameEventSource } from "./types.js";
+import { feedToEvents, fetchFeed, gameInfoFromFeed, mapStatus, type MlbFeed } from "./mlb-statsapi";
+import type { FeedHealthUpdate, GameEvent, GameEventSource } from "./types";
 
 export interface LiveOptions {
   pollMs?: number;

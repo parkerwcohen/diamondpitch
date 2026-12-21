@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type pg from "pg";
-import type { GameEngine } from "../src/engine.js";
-import { atBat, makeEngine, makeTestPool, newFan, scriptedGame, SUPABASE_ANON_KEY, SUPABASE_URL } from "./helpers.js";
+import type { GameEngine } from "../src/engine";
+import { atBat, makeEngine, makeTestPool, newFan, scriptedGame, SUPABASE_ANON_KEY, SUPABASE_URL } from "./helpers";
 
 let pool: pg.Pool;
 let engine: GameEngine;
