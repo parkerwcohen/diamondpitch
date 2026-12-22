@@ -40,6 +40,13 @@ export async function afterSettlement(
     }
   }
 
+  // Achievements and today's challenges for everyone whose pick was just graded (each awarded/notified once).
+  const graded = [...new Set(deltas.map((d) => d.userId))].sort();
+  for (const u of graded) {
+    await c.query(`select public.check_achievements($1)`, [u]);
+    await c.query(`select public.refresh_challenges($1, $2::date)`, [u, gameDate]);
+  }
+
   // "A friend passed you" on the season board: once per passer, per friend, per day.
   const up = deltas.filter((d) => d.points > 0);
   if (up.length) {
@@ -71,7 +78,12 @@ export async function afterGameLive(c: PoolClient, gameId: string): Promise<void
   await c.query(`select public.on_game_live($1)`, [gameId]);
 }
 
-/** Game ended: results notifications, watch party winners, rooms close. */
+/** Game ended: recaps and awards, results notifications, challenge checks, watch party winners, rooms close. */
 export async function afterGameFinal(c: PoolClient, gameId: string): Promise<void> {
   await c.query(`select public.on_game_final($1)`, [gameId]);
+}
+
+/** After a scoring change on a finished game: rebuild its recaps (awards already earned are kept). */
+export async function afterCorrection(c: PoolClient, gameId: string): Promise<void> {
+  await c.query(`select public.build_game_recaps(id) from public.games where id = $1 and status = 'final'`, [gameId]);
 }

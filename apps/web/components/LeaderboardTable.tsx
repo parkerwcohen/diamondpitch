@@ -6,8 +6,8 @@ import type { Board, BoardRow } from "@/lib/social";
 function Movement({ m }: { m: number | null }) {
   if (m === null || m === 0) return <span className="w-6 text-center text-xs text-muted" aria-label="no change">–</span>;
   return m > 0
-    ? <span className="w-6 text-center text-xs font-bold text-win" aria-label={`up ${m}`}>▲{m}</span>
-    : <span className="w-6 text-center text-xs font-bold text-loss" aria-label={`down ${-m}`}>▼{-m}</span>;
+    ? <span className="anim-rise w-6 text-center text-xs font-bold text-win" aria-label={`up ${m}`}>▲{m}</span>
+    : <span className="anim-drop w-6 text-center text-xs font-bold text-loss" aria-label={`down ${-m}`}>▼{-m}</span>;
 }
 
 function Row({ r }: { r: BoardRow }) {

@@ -150,6 +150,9 @@ export function ProfileView() {
         <Link href="/friends" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Friends</Link>
         <Link href="/leaderboards" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Leaderboards</Link>
         <Link href="/history" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Pick history</Link>
+        <Link href="/profile/stats" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Stats &amp; charts</Link>
+        <Link href="/achievements" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Achievements</Link>
+        <Link href="/settings" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Settings</Link>
         <Link href="/account" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">{guest ? "Save / sign in" : "Account"}</Link>
       </nav>
     </div>

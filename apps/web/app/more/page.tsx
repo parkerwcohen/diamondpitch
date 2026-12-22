@@ -7,8 +7,10 @@ const LINKS: Array<[string, string, string]> = [
   ["/friends", "👥", "Friends & activity"],
   ["/parties", "📺", "Watch parties"],
   ["/notifications", "🔔", "Notifications"],
-  ["/settings/notifications", "⚙", "Notification settings"],
+  ["/settings", "⚙", "Settings"],
   ["/history", "☰", "Pick history"],
+  ["/profile/stats", "📈", "Your stats"],
+  ["/achievements", "🏅", "Achievements"],
   ["/", "▦", "Schedule"],
   ["/account", "👤", "Account & sign in"],
 ];

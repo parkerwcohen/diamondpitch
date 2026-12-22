@@ -9,7 +9,7 @@ import type { FeedHealthUpdate, GameEvent, PlayerRef, Scoreboard, TeamRef, Venue
 import type { OddsProvider } from "./odds-provider";
 import { applyIncrement, computeFromSource, lockUserStats, writeUserStats, type StatsRow } from "./user-stats";
 import { applyLeaderboardDeltas, rebuildLeaderboard } from "./leaderboards";
-import { afterGameFinal, afterGameLive, afterSettlement, type WinEvent } from "./social";
+import { afterCorrection, afterGameFinal, afterGameLive, afterSettlement, type WinEvent } from "./social";
 
 export interface EngineOptions {
   odds: OddsProvider;
@@ -372,6 +372,7 @@ export class GameEngine {
       // A re-grade can change history (accuracy, streaks, standings): rebuild those fans from source.
       await writeUserStats(c, [...(await computeFromSource(c, [...stats.keys()])).values()]);
       await rebuildLeaderboard(c, [...stats.keys()], [gameDate]);
+      await afterCorrection(c, ab.game_id);
     } else {
       await applyLeaderboardDeltas(c, gameDate, firstGrades.map((f) => ({
         userId: f.userId, points: f.pointsDelta,

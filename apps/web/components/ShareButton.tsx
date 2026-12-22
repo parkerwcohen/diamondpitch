@@ -6,7 +6,7 @@ import { call, errorText } from "@/lib/social";
  * Makes a share card (a frozen snapshot) and opens the phone's share sheet.
  * Shares the image itself where the phone allows (Instagram Stories, Messages), else the link.
  */
-export function ShareButton({ kind, refId, label = "Share", className = "" }: { kind: "call" | "game" | "streak" | "season"; refId?: string; label?: string; className?: string }) {
+export function ShareButton({ kind, refId, label = "Share", className = "" }: { kind: "call" | "game" | "streak" | "season" | "achievement"; refId?: string; label?: string; className?: string }) {
   const [state, setState] = useState<"idle" | "busy" | "copied" | string>("idle");
   async function go() {
     setState("busy");

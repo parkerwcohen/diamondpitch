@@ -6,6 +6,9 @@ import { LABELS, type AtBatRow, type GameRow, type Outcome, type PredictionRow, 
 import { Diamond } from "./Diamond";
 import { PartyButton } from "./PartyButton";
 import { ShareButton } from "./ShareButton";
+import { HomeRunCelebration } from "./Celebration";
+import { RecapCard } from "./RecapCard";
+import { Ticker } from "./Ticker";
 import { PickTiles } from "./PickTiles";
 import { TeamBadge } from "./TeamBadge";
 
@@ -43,6 +46,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
   const [pending, setPending] = useState<Outcome | null | undefined>(undefined);
   const [toast, setToast] = useState<{ text: string; tone: "win" | "loss" | "info" } | null>(null);
   const [celebrate, setCelebrate] = useState<Outcome | null>(null);
+  const [homer, setHomer] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [clockOffset, setClockOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -72,6 +76,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
         if (p.status === "won") {
           setToast({ text: p.outcome === "HOME_RUN" ? `HOME RUN CALL! +${p.points_awarded}` : `CALLED IT. +${p.points_awarded}`, tone: "win" });
           setCelebrate(p.outcome);
+          if (p.outcome === "HOME_RUN") setHomer(true);
         } else {
           setToast({ text: "Missed that one. Next batter!", tone: "loss" });
         }
@@ -117,7 +122,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
   }, [sb, gameId, userId, load]);
 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => { setToast(null); setCelebrate(null); }, 2600); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => { setToast(null); setCelebrate(null); setHomer(false); }, 2600); return () => clearTimeout(t); }, [toast]);
 
   const { game, atBats, snapshot, preds, points } = s;
   const current = useMemo(() => (game ? atBats.find((a) => a.at_bat_index === game.current_at_bat_index) ?? atBats[0] : undefined), [game, atBats]);
@@ -186,7 +191,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
             <Diamond runners={game.runners} outs={game.outs} balls={game.balls} strikes={game.strikes} />
             <div className="text-right">
               <div className="text-[11px] uppercase tracking-widest text-muted">Your points</div>
-              <div key={points} className="tabular anim-pop text-2xl font-black" data-testid="points">{points}</div>
+              <div key={points} className="anim-pop text-2xl font-black"><Ticker value={points} testId="points" /></div>
             </div>
           </div>
         )}
@@ -255,12 +260,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
         </section>
       )}
 
-      {isFinal && preds.some((p) => p.status === "won" || p.status === "lost") && (
-        <div className="flex items-center justify-between rounded-2xl border border-line bg-navy-900 p-3">
-          <span className="text-sm">Game over: <span className="font-bold">{points}</span> points</span>
-          <ShareButton kind="game" refId={gameId} label="Share my game" />
-        </div>
-      )}
+      {isFinal && preds.some((p) => p.status === "won" || p.status === "lost") && <RecapCard gameId={gameId} />}
 
       {/* Recent plays */}
       {recent.length > 1 && (
@@ -278,6 +278,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
         </section>
       )}
 
+      {homer && <HomeRunCelebration />}
       {toast && (
         <div role="status" className={`pointer-events-none fixed inset-x-0 top-20 z-30 mx-auto w-fit rounded-full px-5 py-3 text-lg font-black shadow-2xl anim-pop ${toast.tone === "win" ? "bg-win text-ink" : toast.tone === "loss" ? "bg-navy-700 text-white" : "bg-white text-ink"}`} data-testid="toast">
           {toast.text}

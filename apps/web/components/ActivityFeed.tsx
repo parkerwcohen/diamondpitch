@@ -16,7 +16,8 @@ function text(i: Item): string {
   switch (i.type) {
     case "big_call": return `called a ${OUTCOME_WORDS[d.outcome]?.toLowerCase() ?? "big one"}${d.batter ? ` for ${d.batter}` : ""}: +${d.points}`;
     case "streak": return `is on a ${d.streak}-pick streak 🔥`;
-    case "competition_won": return `won a competition 🏆`;
+    case "competition_won": return d.label ? `won the ${d.label} title${d.where && d.where !== "Diamond Pitch" ? ` in ${d.where}` : ""} 🏆` : `won a competition 🏆`;
+    case "achievement": return `earned ${d.icon ?? "🏅"} ${d.name ?? "an achievement"}`;
     case "joined_league": return `joined ${d.leagueName ?? "the league"}`;
     case "party_won": return `won the "${d.partyName}" watch party with ${d.points} points`;
     default: return "did something great";

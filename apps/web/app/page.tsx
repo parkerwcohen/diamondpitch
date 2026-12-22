@@ -4,6 +4,7 @@ import { TeamBadge } from "@/components/TeamBadge";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { DevReplayPanel } from "@/components/DevReplayPanel";
 import { PointsStrip } from "@/components/PointsStrip";
+import { ChallengesCard } from "@/components/ChallengesCard";
 import type { GameRow } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <AutoRefresh seconds={10} />
       <PointsStrip />
+      <ChallengesCard />
       {liveOnly ? (
         <h1 className="text-2xl font-extrabold">Live now</h1>
       ) : (

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { NotificationBell } from "@/components/NotificationBell";
+import { MOTION_BOOT } from "@/lib/motion";
 
 export const metadata: Metadata = {
   title: "Diamond Pitch",
@@ -15,7 +16,8 @@ export const viewport: Viewport = { themeColor: "#05080f", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} /></head>
       <body className="min-h-dvh bg-ink font-sans text-white antialiased">
         <header className="sticky top-0 z-20 border-b border-line/60 bg-ink/90 backdrop-blur">
           <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-1.5">

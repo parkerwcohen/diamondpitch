@@ -356,7 +356,7 @@ describe("watch parties", () => {
     const msgs = (await rpc(b!.id, "get_party_messages", [p.partyId, null, 100])).messages.map((x: any) => x.body);
     expect(msgs.some((x: string) => x.startsWith(`🏆 ${host!.name} wins the party`))).toBe(true);
     expect((await pool.query(`select data from public.activity where user_id = $1 and type = 'party_won'`, [host!.id])).rows[0].data.partyName).toBe("Picks test");
-    expect((await notes(host!.id, "game_results"))[0].body).toMatch(/^You scored \d+ points \(1 of 1 correct\)\.$/);
+    expect((await notes(host!.id, "game_results"))[0].body).toMatch(/^You scored \d+ points \(1 of 1 correct\)\. You won \d awards?!$/);
     expect(await notes(b!.id, "game_results")).toHaveLength(1);
     await engine.handle(g.status("final", new Date(Date.now() + 1000).toISOString())); // replayed final: no repeats
     expect(await notes(host!.id, "game_results")).toHaveLength(1);

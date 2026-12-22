@@ -1,10 +1,10 @@
 import type { Pool } from "pg";
 
-export type CompetitionPeriod = "day" | "week" | "season";
+export type CompetitionPeriod = "day" | "week" | "month" | "season";
 export interface FinalizeReport { finalized: Array<{ periodType: string; periodStart: string; scope: string; leagueId: string | null; entrants: number }>; waiting: string[] }
 
 /**
- * Freeze the results of every daily, weekly and season competition whose period is over and
+ * Freeze the results of every daily, weekly, monthly and season competition whose period is over and
  * whose games are all final with nothing left to settle. Global (fans who show on leaderboards)
  * and every league (its members). Idempotent: a finalized competition is never written again.
  * Winners get a notification. Titles only, no prizes.
@@ -15,7 +15,7 @@ export async function finalizeCompetitions(pool: Pool, opts: { today?: string } 
   const candidates = await pool.query(
     `select distinct e.period_type, e.period_start::text as period_start, public.period_end(e.period_type, e.period_start)::text as period_end
        from public.leaderboard_entries e
-      where e.period_type in ('day','week','season') and public.period_end(e.period_type, e.period_start) < $1::date
+      where e.period_type in ('day','week','month','season') and public.period_end(e.period_type, e.period_start) < $1::date
         and (not exists (select 1 from public.competitions c where c.scope = 'global' and c.period_type = e.period_type and c.period_start = e.period_start)
              or exists (select 1 from public.leagues l where l.deleted_at is null
                           and not exists (select 1 from public.competitions c where c.scope = 'league' and c.league_id = l.id
@@ -55,7 +55,7 @@ export async function finalizeCompetitions(pool: Pool, opts: { today?: string } 
            select $1, * from unnest($2::uuid[], $3::int[], $4::int[], $5::int[], $6::int[])`,
           [id, rows.map((r) => r.user_id), rows.map((r) => r.rank), rows.map((r) => r.points), rows.map((r) => r.graded), rows.map((r) => r.correct)],
         );
-        const label = { day: "Daily", week: "Weekly", season: "Season" }[p.period_type];
+        const label = { day: "Daily", week: "Weekly", month: "Monthly", season: "Season" }[p.period_type];
         const where = league_id ? (await c.query(`select name from public.leagues where id = $1`, [league_id])).rows[0].name : "Diamond Pitch";
         for (const w of rows.filter((r) => r.rank === 1)) {
           await c.query(
@@ -63,6 +63,10 @@ export async function finalizeCompetitions(pool: Pool, opts: { today?: string } 
             [w.user_id, `${label} champion!`, `You won the ${label.toLowerCase()} competition in ${where} with ${w.points} points.`,
               JSON.stringify({ competitionId: id, periodType: p.period_type, periodStart: p.period_start, leagueId: league_id })],
           );
+          const badge = league_id ? "league_champion" : { day: "daily_champion", week: "weekly_champion", month: null, season: "season_champion" }[p.period_type];
+          if (badge) await c.query(`select public.award_achievement($1, $2, $3)`, [w.user_id, badge, JSON.stringify({ competitionId: id })]);
+          await c.query(`select public.add_activity($1, 'competition_won', $2, $3, $4)`,
+            [w.user_id, league_id, JSON.stringify({ label, where, points: w.points }), `comp:${id}`]);
         }
         report.finalized.push({ periodType: p.period_type, periodStart: p.period_start, scope: league_id ? "league" : "global", leagueId: league_id, entrants: rows.length });
       }

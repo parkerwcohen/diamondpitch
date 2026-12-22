@@ -9,7 +9,9 @@ export function notificationHref(type: string, data: Record<string, unknown>): s
 
 export const NOTIFICATION_LABELS: Record<string, [string, string]> = {
   favorite_team_starting: ["Favorite team starting", "When your team's game goes live"],
-  game_results: ["Game results", "Your points when a game you played ends"],
+  game_results: ["Game results", "Your recap when a game you played ends"],
+  achievement: ["Achievements", "When you earn a badge"],
+  challenge_complete: ["Daily challenges", "When you finish one of today's challenges"],
   friend_passed_you: ["A friend passed you", "On the season leaderboard (at most once a day each)"],
   friend_request: ["Friend requests", ""],
   friend_accepted: ["Requests accepted", ""],

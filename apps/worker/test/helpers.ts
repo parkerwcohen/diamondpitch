@@ -59,6 +59,8 @@ export function scriptedGame(opts: { ab0Result?: string; officialDate?: string }
       const base = events.find((e) => e.kind === "AT_BAT_RESULT" && e.atBatIndex === atBatIndex)!;
       return { ...rekey(base, tsIso), resultCode, idempotencyKey: `${pid}:${base.idempotencyKey.replace(/result:.*/, `result:${resultCode}`)}` } as GameEvent;
     },
+    /** Every fixture event in order, re-keyed (for playing a whole game). */
+    all(): GameEvent[] { return events.map((e) => rekey(e, now())); },
     status(status: "live" | "final" | "suspended" | "postponed", tsIso = now()): GameEvent {
       return { kind: "GAME_STATUS", idempotencyKey: `${pid}:status:${status}:${tsIso}`, providerGameId: pid, providerTs: tsIso, status, detailedStatus: status };
     },

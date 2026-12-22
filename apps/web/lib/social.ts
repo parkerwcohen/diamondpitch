@@ -12,6 +12,8 @@ export async function call<T = Record<string, unknown>>(fn: string, args: Record
 }
 
 export const SOCIAL_ERRORS: Record<string, string> = {
+  filter_invalid: "That filter isn't valid.",
+  private: "This fan's profile is private.",
   not_found: "We couldn't find that fan or league.",
   self: "That's you!",
   rate_limited: "Slow down a little and try again in a bit.",

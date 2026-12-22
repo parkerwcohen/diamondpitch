@@ -3,7 +3,7 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 6 (watch parties, activity feeds, notifications, share cards) done. See `PROJECT_LOG.md` and `docs/`.
+**Status:** Phase 7 (achievements, daily challenges, game recaps, stats and charts, animations) done. See `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 

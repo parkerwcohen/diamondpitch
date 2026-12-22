@@ -43,11 +43,20 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-23: Share cards are frozen snapshots created by a checked function, readable by link only. No logos or photos.
 - 2026-12-23: Email notifications deferred: they need an email service account (ask before spending).
 
+- 2026-12-24: Achievements and daily challenges give badges and progress only, never points. Points still come only from the scoring ledger.
+- 2026-12-24: Badges are never taken back. If a scoring correction changes a game, its recap is rebuilt but earned badges stay.
+- 2026-12-24: Daily challenges: 3 a day per fan, picked from 6 with a fixed shuffle (same 3 all day), progress computed from real picks on that day's games (Eastern time).
+- 2026-12-24: Game recaps are built by the database the moment a game ends, so every fan's recap uses the same final numbers. Awards: Game Champion, Highest Accuracy (5+ graded picks), HR Hunter, Longest Streak (3+), Biggest Comeback (rank after 5 innings vs final, 3+ fans), First to 100 (ties share), Perfect Inning (every pick in an inning right, 3+).
+- 2026-12-24: Analytics hides percentages on small samples: overall accuracy needs 20 graded picks, per-outcome 10. It shows "not enough data" instead.
+- 2026-12-24: Monthly competitions added. Champion badges for daily, weekly, league and season winners.
+- 2026-12-24: Animations: a setting with Match phone / On / Off, stored on the device and applied before the page draws. Off removes all animation; the home run burst is pointer-events: none, so it never blocks a tap.
+- 2026-12-24: Existing local accounts weren't backfilled with badges (there are no production users yet).
+
 ## Status
-Phase 6 (watch parties, activity feeds, reactions, notifications, share cards) done and tested: see `docs/PHASE6_REPORT.md`. Earlier: `docs/PHASE5_REPORT.md`, `docs/PHASE4_REPORT.md`.
+Phase 7 (achievements, daily challenges, game recaps, stats and charts, animations with an off switch) done and tested: see `docs/PHASE7_REPORT.md`. Earlier: `docs/PHASE6_REPORT.md`, `docs/PHASE5_REPORT.md`, `docs/PHASE4_REPORT.md`.
 
 ## Known issues to check before launch
 - Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
-Phase 7: retention (achievements, daily challenges, game recaps, animations with an off switch).
+Phase 8: production (admin tools, security review, load test for 10,000 users, deploy). Deploying needs your go-ahead.

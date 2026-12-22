@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { accuracy } from "@dp/baseball";
 import { call, errorText } from "@/lib/social";
 import { Avatar } from "./Avatar";
+import type { Achievement } from "@/lib/retention";
 
 interface Profile {
   username: string; displayName: string; avatarColor: string; favoriteTeam: string | null; isSelf: boolean; relationship: string; visible: boolean;
@@ -18,6 +19,7 @@ const REASONS: Array<[string, string]> = [["username", "Offensive name"], ["hara
 export function FanProfile({ username }: { username: string }) {
   const [p, setP] = useState<Profile | null>(null);
   const [h2h, setH2h] = useState<H2H | null>(null);
+  const [badges, setBadges] = useState<Achievement[]>([]);
   const [missing, setMissing] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
@@ -34,6 +36,9 @@ export function FanProfile({ username }: { username: string }) {
     } else setH2h(null);
   }, [username]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    call<{ achievements: Achievement[] }>("get_achievements", { p_username: username }).then((r) => setBadges(r.ok ? r.achievements.filter((a) => a.earnedAt) : []));
+  }, [username]);
 
   async function act(fn: string, args: Record<string, unknown>, done: string) {
     const r = await call(fn, args);
@@ -67,6 +72,12 @@ export function FanProfile({ username }: { username: string }) {
         </div>
       )}
 
+      {badges.length > 0 && (
+        <section aria-label="Achievements" className="rounded-2xl border border-line bg-navy-900 p-4" data-testid="fan-badges">
+          <h2 className="mb-1 text-sm font-semibold">{badges.length} {badges.length === 1 ? "achievement" : "achievements"}</h2>
+          <ul className="flex flex-wrap gap-2 text-2xl">{badges.map((b) => <li key={b.code} title={b.name}><span aria-hidden>{b.icon}</span><span className="sr-only">{b.name}</span></li>)}</ul>
+        </section>
+      )}
       {h2h && (
         <section aria-label="Head to head" className="rounded-2xl border border-line bg-navy-900 p-4" data-testid="h2h">
           <h2 className="mb-2 text-sm font-semibold">Head to head</h2>

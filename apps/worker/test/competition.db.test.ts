@@ -355,10 +355,11 @@ describe("competitions", () => {
     expect(again.finalized.some((f) => f.periodStart === day)).toBe(false);
     expect((await results("global")).length).toBe(3);
 
-    const list = (await rpc(c!.id, "list_competitions", ["global", null, 50])) as R & { competitions: Array<{ periodStart: string; periodType: string; myRank: number; winners: Array<{ username: string }> }> };
+    // The league's own list (the global list shows only the newest, and other tests add later years to the shared test database).
+    const list = (await rpc(a!.id, "list_competitions", ["league", league.leagueId, 50])) as R & { competitions: Array<{ periodStart: string; periodType: string; myRank: number; winners: Array<{ username: string }> }> };
     const item = list.competitions.find((x) => x.periodStart === day && x.periodType === "day")!;
-    expect(item.myRank).toBe(3);
-    expect(item.winners.map((w) => w.username).sort()).toEqual([a!.name, b!.name].sort());
+    expect(item.myRank).toBe(2);
+    expect(item.winners.map((w) => w.username)).toEqual([optOut!.name]);
     expect(await rpc(c!.id, "list_competitions", ["league", league.leagueId, 10])).toMatchObject({ ok: false, reason: "not_member" });
   });
 });

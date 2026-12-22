@@ -267,11 +267,11 @@ describe("scoring corrections", () => {
     expect(ledger.map((r) => r.kind)).toEqual(["award", "reversal", "adjustment"]);
     expect(ledger.reduce((a, r) => a + r.points, 0)).toBe(award);
 
-    const notes = await pool.query(`select type, data from public.notifications where user_id = $1 order by created_at`, [winner.userId]);
+    const notes = await pool.query(`select type, data from public.notifications where user_id = $1 and type = 'scoring_correction' order by created_at`, [winner.userId]);
     expect(notes.rows.map((n) => n.type)).toEqual(["scoring_correction", "scoring_correction"]);
     expect(notes.rows.map((n) => [n.data.before, n.data.after])).toEqual([[award, 0], [0, award]]);
-    const loserNotes = await pool.query(`select count(*)::int n from public.notifications where user_id = $1`, [loser.userId]);
-    expect(loserNotes.rows[0].n).toBe(0); // unaffected users aren't spammed
+    const loserNotes = await pool.query(`select count(*)::int n from public.notifications where user_id = $1 and type = 'scoring_correction'`, [loser.userId]);
+    expect(loserNotes.rows[0].n).toBe(0); // unaffected users aren't told about a correction (badges like First Call are separate)
 
     const audit = await pool.query(`select count(*)::int n from public.audit_log where entity_id = $1 and action = 'scoring_correction'`, [ab.id]);
     expect(audit.rows[0].n).toBe(2);
