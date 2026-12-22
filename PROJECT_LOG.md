@@ -29,12 +29,13 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-22: Points by day/week/season use the game's official date in US Eastern time.
 - 2026-12-22: "Friends only" profile visibility behaves as private until friends exist (Phase 5).
 - 2026-12-22: Found in testing: MLB stamps an at-bat's start only ~4 s before the first pitch (median), while plays are ~28 s apart. Replays now open the next batter 2 s after the previous result (leadoff: 20 s early). Live mode still opens at MLB's timestamp: must switch to the feed's "due up" batter before launch.
+- 2026-12-22: Fixed for live: the poller opens the next at-bat from the linescore's due-up batter and current pitcher as soon as the previous play is final (leadoff: as soon as the game is live). Only when the linescore's batting team is the one that should bat (it lags at half-inning changes: in the real Braves–Tigers feed it still showed Detroit's next batter after the final out), and never once the game could be over. A pitching change or pinch hitter announced before MLB creates the at-bat becomes a PITCHER_CHANGE (re-price; picks keep their odds) or BATTER_CHANGE (picks voided, re-pick allowed). If a game ends with an at-bat open, the engine already voids it.
 
 ## Status
 Phase 4 (accounts, profiles, pick history, accuracy, streaks, reconciliation) done and tested: see `docs/PHASE4_REPORT.md`.
 
-## Known issues to fix before launch
-- Live mode opens picks only seconds before the first pitch (see the 2026-12-22 entry). Use the live feed's due-up batter.
+## Known issues to check before launch
+- Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
 Phase 5: competition (leaderboards, friends, private leagues).

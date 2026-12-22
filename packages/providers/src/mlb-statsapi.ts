@@ -55,6 +55,7 @@ const zPlay = z.object({
   }).passthrough(),
   playEvents: z.array(zPlayEvent),
 }).passthrough();
+const zPerson = z.object({ id: z.number(), fullName: z.string() }).passthrough();
 const zTeam = z.object({ id: z.number(), name: z.string(), abbreviation: z.string().optional(), teamName: z.string().optional() }).passthrough();
 export const zFeed = z.object({
   gamePk: z.number(),
@@ -73,6 +74,10 @@ export const zFeed = z.object({
   }).passthrough(),
   liveData: z.object({
     plays: z.object({ allPlays: z.array(zPlay).default([]) }).passthrough(),
+    linescore: z.object({
+      offense: z.object({ batter: zPerson.optional(), team: z.object({ id: z.number() }).passthrough().optional() }).passthrough().optional(),
+      defense: z.object({ pitcher: zPerson.optional(), team: z.object({ id: z.number() }).passthrough().optional() }).passthrough().optional(),
+    }).passthrough().optional(),
   }).passthrough(),
 }).passthrough();
 export type MlbFeed = z.infer<typeof zFeed>;
@@ -259,6 +264,63 @@ export function feedToEvents(feed: MlbFeed): GameEvent[] {
     }
   }
   return out;
+}
+
+/**
+ * Live only: the next at-bat, from the feed's "due up" batter, as soon as the previous play is over.
+ * MLB creates an at-bat entry only ~4 s before its first pitch; plays are ~28 s apart, so without this
+ * fans would get almost no time to pick. Returns null unless every check passes:
+ *  - the game is live and the last play is complete (or no play yet: the leadoff batter);
+ *  - the game can't already be over;
+ *  - the linescore's batting team is the team that should bat next (it lags at half-inning changes).
+ * Uses the same idempotency key as the real AT_BAT_START, so the real one is then skipped.
+ */
+export function dueUpAtBat(feed: MlbFeed, nowIso: string): AtBatStartEvent | null {
+  if (mapStatus(feed.gameData.status) !== "live") return null;
+  const ls = feed.liveData.linescore;
+  const batter = ls?.offense?.batter;
+  const pitcher = ls?.defense?.pitcher;
+  const battingTeam = ls?.offense?.team?.id;
+  if (!batter || !pitcher || battingTeam === undefined) return null;
+
+  const plays = [...feed.liveData.plays.allPlays].sort((a, b) => a.about.atBatIndex - b.about.atBatIndex);
+  const last = plays.at(-1);
+  let index = 0, inning = 1, half: "top" | "bottom" = "top", outs = 0, runners: Runners = { ...EMPTY }, home = 0, away = 0;
+  if (last) {
+    if (!last.about.isComplete || !last.result.eventType) return null;
+    index = last.about.atBatIndex + 1;
+    home = last.result.homeScore ?? 0;
+    away = last.result.awayScore ?? 0;
+    const endsHalf = (last.count.outs ?? 0) >= 3;
+    const h = last.about.halfInning, n = last.about.inning;
+    // Game over: home leads after the top of the 9th+, or the bottom of the 9th+ ends untied / with a walk-off.
+    if (n >= 9 && ((h === "top" && endsHalf && home > away) || (h === "bottom" && (home > away || (endsHalf && home !== away))))) return null;
+    if (endsHalf) {
+      half = h === "top" ? "bottom" : "top";
+      inning = h === "top" ? n : n + 1;
+    } else {
+      half = h; inning = n; outs = last.count.outs ?? 0;
+      runners = { first: Boolean(last.matchup.postOnFirst), second: Boolean(last.matchup.postOnSecond), third: Boolean(last.matchup.postOnThird) };
+    }
+  }
+  const expectedTeam = half === "top" ? feed.gameData.teams.away.id : feed.gameData.teams.home.id;
+  if (battingTeam !== expectedTeam) return null;
+
+  const pk = String(feed.gamePk);
+  // Never earlier than the previous result, so events stay in order.
+  const ts = last?.about.endTime && last.about.endTime > nowIso ? last.about.endTime : nowIso;
+  return {
+    kind: "AT_BAT_START",
+    idempotencyKey: `${pk}:ab:${index}:start`,
+    providerGameId: pk,
+    providerTs: ts,
+    atBatIndex: index,
+    inning,
+    half,
+    batter: playerRef(feed, batter.id, batter.fullName),
+    pitcher: playerRef(feed, pitcher.id, pitcher.fullName),
+    scoreboard: { inning, half, outs, balls: 0, strikes: 0, runners, homeScore: home, awayScore: away },
+  };
 }
 
 // ── HTTP ──

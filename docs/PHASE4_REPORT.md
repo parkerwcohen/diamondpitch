@@ -32,7 +32,7 @@ New tests include:
 - Old replays kept running between browser tests: added a dev-only "stop replays" call.
 
 ## Not done / open
-- **Live mode has the same short pick window** (it opens at MLB's at-bat timestamp). Before launch: open on the feed's due-up batter, and verify during a real live game.
+- ~~Live mode has the same short pick window~~ **Fixed after this report:** live mode now opens the next at-bat from the feed's due-up batter right after each play, with safety checks for half-inning changes and game end, and follow-up corrections for pitching changes and pinch hitters. Tested with hand-built feeds and through the real engine (186 tests); still to confirm during one real live game.
 - Google and Apple sign-in are not switched on (accounts needed, see below).
 - Real emails in production need an SMTP provider (Supabase's built-in sender is for testing only, a few emails per hour).
 

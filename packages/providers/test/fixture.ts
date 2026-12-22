@@ -10,7 +10,9 @@ const matchup = (batter: [number, string], pitcher: [number, string], post: Part
   batter: { id: batter[0], fullName: batter[1] }, pitcher: { id: pitcher[0], fullName: pitcher[1] }, batSide: { code: "R" }, pitchHand: { code: "R" }, ...post,
 });
 
-export function makeFeed(overrides: { ab0Result?: string; includeCurrent?: boolean; status?: string } = {}) {
+export interface DueUp { batter: [number, string]; pitcher: [number, string]; team: number }
+
+export function makeFeed(overrides: { ab0Result?: string; includeCurrent?: boolean; status?: string; dueUp?: DueUp } = {}) {
   const allPlays: unknown[] = [
     {
       about: { atBatIndex: 0, halfInning: "top", inning: 1, startTime: ts(0), endTime: ts(30), isComplete: true },
@@ -69,6 +71,14 @@ export function makeFeed(overrides: { ab0Result?: string; includeCurrent?: boole
       venue: { id: 7, name: "Test Park" },
       players: { ...P(1, "Alpha Batter"), ...P(2, "Bravo Batter"), ...P(3, "Charlie Starter", "L"), ...P(4, "Pinch Hitter"), ...P(5, "Echo Batter"), ...P(6, "Foxtrot Batter"), ...P(100, "Starter Pitcher", "R", "L", "P"), ...P(101, "Relief Pitcher", "R", "R", "P") },
     },
-    liveData: { plays: { allPlays } },
+    liveData: {
+      plays: { allPlays },
+      ...(overrides.dueUp ? {
+        linescore: {
+          offense: { batter: { id: overrides.dueUp.batter[0], fullName: overrides.dueUp.batter[1] }, team: { id: overrides.dueUp.team } },
+          defense: { pitcher: { id: overrides.dueUp.pitcher[0], fullName: overrides.dueUp.pitcher[1] } },
+        },
+      } : {}),
+    },
   };
 }

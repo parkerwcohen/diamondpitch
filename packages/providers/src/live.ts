@@ -1,5 +1,5 @@
-import { feedToEvents, fetchFeed, gameInfoFromFeed, mapStatus, type MlbFeed } from "./mlb-statsapi";
-import type { FeedHealthUpdate, GameEvent, GameEventSource } from "./types";
+import { dueUpAtBat, feedToEvents, fetchFeed, gameInfoFromFeed, mapStatus, type MlbFeed } from "./mlb-statsapi";
+import type { AtBatStartEvent, FeedHealthUpdate, GameEvent, GameEventSource } from "./types";
 
 export interface LiveOptions {
   pollMs?: number;
@@ -22,8 +22,27 @@ export class MlbLiveSource implements GameEventSource {
   /** Last result code forwarded per at-bat, so a scoring change that flips back still gets through. */
   private lastResult = new Map<number, string>();
   private rev = 0;
+  /** At-bats opened early from the due-up batter, and who we said was batting / pitching. */
+  private announced = new Map<number, { batter: string; pitcher: string; changes: number }>();
   constructor(private gamePk: string, private opts: LiveOptions = {}) {}
   stop() { this.stopped = true; }
+
+  /** Batter/pitcher changes between what we announced for an early-opened at-bat and what the feed says now. */
+  private reconcile(e: AtBatStartEvent): GameEvent[] {
+    const a = this.announced.get(e.atBatIndex);
+    if (!a) return [];
+    const out: GameEvent[] = [];
+    const base = { providerGameId: e.providerGameId, providerTs: e.providerTs, atBatIndex: e.atBatIndex };
+    if (e.pitcher.providerId !== a.pitcher) {
+      out.push({ ...base, kind: "PITCHER_CHANGE", idempotencyKey: `${e.idempotencyKey}:due-pc:${++a.changes}`, pitcher: e.pitcher });
+      a.pitcher = e.pitcher.providerId;
+    }
+    if (e.batter.providerId !== a.batter) {
+      out.push({ ...base, kind: "BATTER_CHANGE", idempotencyKey: `${e.idempotencyKey}:due-ph:${++a.changes}`, batter: e.batter });
+      a.batter = e.batter.providerId;
+    }
+    return out;
+  }
 
   async run(onEvent: (e: GameEvent) => Promise<void>, onHealth?: (h: FeedHealthUpdate) => Promise<void>) {
     const now = this.opts.now ?? Date.now;
@@ -51,6 +70,11 @@ export class MlbLiveSource implements GameEventSource {
         }
         for (const raw of feedToEvents(feed)) {
           let e = raw;
+          if (e.kind === "AT_BAT_START" && this.announced.has(e.atBatIndex)) {
+            // The real at-bat appeared: correct anything that changed since we opened it early.
+            fresh.push(...this.reconcile(e));
+            this.announced.delete(e.atBatIndex);
+          }
           if (e.kind === "AT_BAT_RESULT") {
             if (this.lastResult.get(e.atBatIndex) === e.resultCode) continue;
             if (this.seen.has(e.idempotencyKey)) e = { ...e, idempotencyKey: `${e.idempotencyKey}:rev${++this.rev}` };
@@ -58,6 +82,17 @@ export class MlbLiveSource implements GameEventSource {
           } else if (this.seen.has(e.idempotencyKey)) continue;
           this.seen.add(e.idempotencyKey);
           fresh.push(e);
+        }
+        // Open the next at-bat as soon as the previous play ends (MLB's own entry comes ~4 s before the first pitch).
+        const due = dueUpAtBat(feed, new Date(now()).toISOString());
+        if (due) {
+          if (!this.seen.has(due.idempotencyKey)) {
+            this.seen.add(due.idempotencyKey);
+            this.announced.set(due.atBatIndex, { batter: due.batter.providerId, pitcher: due.pitcher.providerId, changes: 0 });
+            fresh.push(due);
+          } else if (this.announced.has(due.atBatIndex)) {
+            fresh.push(...this.reconcile(due)); // pinch hitter or new pitcher announced during the break
+          }
         }
         fresh.sort((a, b) => Date.parse(a.providerTs) - Date.parse(b.providerTs));
         for (const e of fresh) await onEvent(e);
