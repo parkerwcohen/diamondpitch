@@ -14,6 +14,7 @@ describe("ReplaySource", () => {
     const out: GameEvent[] = [];
     await src.run(async (e) => { out.push(e); });
     expect(out[0]!.kind).toBe("GAME_INFO");
+    expect(out[0]).toMatchObject({ statsAsOf: "2025-09-20" }); // odds use history from before the ORIGINAL date
     expect(out[1]).toMatchObject({ kind: "GAME_STATUS", status: "live" });
     expect(out.at(-1)).toMatchObject({ kind: "GAME_STATUS", status: "final" });
     expect(out.every((e) => e.providerGameId === "replay-999001-t1")).toBe(true);

@@ -21,7 +21,12 @@
     "worker": "tsx apps/worker/src/cli.ts",
     "replay": "tsx apps/worker/src/cli.ts replay",
     "dev": "npm run dev -w @dp/web",
-    "e2e": "npm run e2e -w @dp/web"
+    "e2e": "npm run e2e -w @dp/web",
+    "savant:download": "tsx scripts/download-savant.ts",
+    "backtest": "tsx scripts/backtest.ts",
+    "savant:load": "tsx scripts/load-savant.ts",
+    "savant:verify": "tsx scripts/verify-savant.ts",
+    "weather:download": "tsx scripts/download-weather.ts"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.121.0",

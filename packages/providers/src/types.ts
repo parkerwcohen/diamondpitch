@@ -39,6 +39,8 @@ export interface GameInfoEvent extends Base {
   status: GameStatus;
   detailedStatus: string;
   sourceGameId?: string;
+  /** Replays: the original game date, so odds use only history from before it. */
+  statsAsOf?: string;
 }
 
 export interface GameStatusEvent extends Base {

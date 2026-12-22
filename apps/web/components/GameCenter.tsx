@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureSession, supabase } from "@/lib/supabase";
-import { LABELS, type AtBatRow, type GameRow, type Outcome, type PredictionRow, type Snapshot } from "@/lib/types";
+import { LABELS, type AtBatRow, type GameRow, type Outcome, type PredictionRow, type Snapshot, type SnapshotInputs, type StatLine } from "@/lib/types";
 import { Diamond } from "./Diamond";
 import { PickTiles } from "./PickTiles";
 import { TeamBadge } from "./TeamBadge";
@@ -59,7 +59,7 @@ export function GameCenter({ gameId }: { gameId: string }) {
     const current = atBats.find((a) => a.at_bat_index === game.current_at_bat_index) ?? atBats[0];
     let snapshot: Snapshot | null = null;
     if (current?.current_snapshot_id) {
-      const snap = await sb.from("odds_snapshots").select("id, probabilities, void_probability, multipliers, points, validated, model:model_versions(name)").eq("id", current.current_snapshot_id).single();
+      const snap = await sb.from("odds_snapshots").select("id, probabilities, void_probability, multipliers, points, validated, inputs, model:model_versions(name)").eq("id", current.current_snapshot_id).single();
       snapshot = (snap.data as unknown as Snapshot) ?? null;
     }
     const predRows = (preds.data ?? []) as PredictionRow[];
@@ -199,8 +199,10 @@ export function GameCenter({ gameId }: { gameId: string }) {
       {/* Matchup */}
       {current && !isFinal && (
         <section className="grid grid-cols-2 gap-2" aria-label="Matchup">
-          <PlayerCard role="At bat" p={current.batter} hand={current.batter?.bats ? `Bats ${current.batter.bats}` : ""} />
-          <PlayerCard role="Pitching" p={current.pitcher} hand={current.pitcher?.throws ? `Throws ${current.pitcher.throws}` : ""} />
+          <PlayerCard role="At bat" p={current.batter} hand={current.batter?.bats ? `Bats ${current.batter.bats}` : ""}
+            line={snapshot?.inputs?.batter ? splitLine(`vs ${snapshot.inputs.batter.vsHand}HP`, snapshot.inputs.batter.season) : null} />
+          <PlayerCard role="Pitching" p={current.pitcher} hand={current.pitcher?.throws ? `Throws ${current.pitcher.throws}` : ""}
+            line={snapshot?.inputs?.pitcher ? splitLine(`vs ${snapshot.inputs.pitcher.vsSide}HB`, snapshot.inputs.pitcher.season) : null} />
         </section>
       )}
 
@@ -214,8 +216,18 @@ export function GameCenter({ gameId }: { gameId: string }) {
           </div>
           {showInfo && snapshot && (
             <div className="rounded-xl border border-line bg-navy-900 p-3 text-xs text-muted">
-              <p><span className="font-semibold text-white">Model:</span> {snapshot.model?.name ?? "?"} {snapshot.validated ? "" : <span className="ml-1 rounded bg-amber-400/20 px-1.5 py-0.5 font-bold text-amber-200">UNVALIDATED</span>}</p>
-              <p className="mt-1">Phase 2 placeholder: every batter gets last season&apos;s league-average odds. Player-specific odds arrive in Phase 3.</p>
+              <p><span className="font-semibold text-white">Model:</span> <span data-testid="model-name">{snapshot.model?.name ?? "?"}</span> {snapshot.validated
+                ? <span className="ml-1 rounded bg-emerald-400/15 px-1.5 py-0.5 font-bold text-emerald-200" data-testid="validated">BACKTESTED</span>
+                : <span className="ml-1 rounded bg-amber-400/20 px-1.5 py-0.5 font-bold text-amber-200" data-testid="validated">UNVALIDATED</span>}</p>
+              {snapshot.model?.name === "v1" ? (
+                <p className="mt-1">Built from this batter vs {snapshot.inputs?.batter?.vsHand === "L" ? "lefties" : "righties"} and this pitcher vs {snapshot.inputs?.pitcher?.vsSide === "L" ? "lefty" : "righty"} batters (this season to {snapshot.inputs?.asOf ?? "date"} plus last season), pulled toward league average when the sample is small, then adjusted for the ballpark and the base/out situation.</p>
+              ) : (
+                <p className="mt-1">League-average odds: every batter gets last season&apos;s league rates.</p>
+              )}
+              {snapshot.validated
+                ? <p className="mt-1">Backtested means this model was replayed over a full past season it never saw and its chances matched what actually happened. It&apos;s still a game: no odds are a sure thing.</p>
+                : <p className="mt-1">Unvalidated means these odds haven&apos;t passed our backtest yet. Treat them as a rough guide.</p>}
+              <MatchupStats inputs={snapshot.inputs} />
               <p className="mt-1"><span className="font-semibold text-white">Void chance:</span> {(snapshot.void_probability * 100).toFixed(1)}%: hit by pitch, error, fielder&apos;s choice, sacrifice, catcher&apos;s interference. A voided at-bat scores nothing and doesn&apos;t count against you.</p>
               <p className="mt-1">Points = 10 × (0.90 ÷ probability). Odds are frozen when the at-bat opens.</p>
             </div>
@@ -278,13 +290,18 @@ function TeamScore({ team, score, show, right }: { team: GameRow["home"]; score:
   );
 }
 
-function PlayerCard({ role, p, hand }: { role: string; p: AtBatRow["batter"]; hand: string }) {
+/** One-line season split for the player cards, e.g. "vs LHP: 185 PA · 29.2% K". */
+function splitLine(label: string, l: StatLine): string {
+  return l.pa > 0 ? `${label}: ${l.pa} PA · ${rate(l.k, l.pa)} K` : `${label}: no PAs yet this season`;
+}
+
+function PlayerCard({ role, p, hand, line }: { role: string; p: AtBatRow["batter"]; hand: string; line: string | null }) {
   return (
     <div className="rounded-2xl border border-line bg-navy-900 p-3">
       <div className="text-[11px] uppercase tracking-widest text-muted">{role}</div>
       <div className="truncate font-bold" data-testid={role === "At bat" ? "batter" : "pitcher"}>{p?.full_name ?? "—"}</div>
       <div className="text-xs text-muted">{[p?.primary_position, hand].filter(Boolean).join(" · ")}</div>
-      <div className="mt-1 text-[11px] text-muted/70">Stats & splits: Phase 3</div>
+      {line && <div className="mt-1 truncate text-[11px] text-muted/80">{line}</div>}
     </div>
   );
 }
@@ -310,4 +327,48 @@ function ResultChip({ ab, pred }: { ab: AtBatRow; pred?: PredictionRow }) {
   };
   const [label, cls] = map[pred.status] ?? ["…", "bg-navy-700 text-muted"];
   return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black ${cls}`} data-testid={`chip-${pred.status}`}>{label}</span>;
+}
+
+function rate(n: number, d: number) {
+  return d > 0 ? `${((n / d) * 100).toFixed(1)}%` : "–";
+}
+
+/** Batter and pitcher lines behind the odds. Plain counts, no photos or logos. */
+function MatchupStats({ inputs }: { inputs?: SnapshotInputs | null }) {
+  if (!inputs?.batter || !inputs.pitcher) return null;
+  const rows: Array<[string, StatLine, StatLine]> = [
+    [`Batter vs ${inputs.batter.vsHand}HP`, inputs.batter.season, inputs.batter.prevSeason],
+    [`Pitcher vs ${inputs.pitcher.vsSide}HB`, inputs.pitcher.season, inputs.pitcher.prevSeason],
+  ];
+  return (
+    <table className="mt-2 w-full text-right tabular-nums [&_td]:pl-2 [&_th]:pl-2" data-testid="matchup-stats">
+      <thead>
+        <tr className="text-[10px] uppercase tracking-wider">
+          <th className="py-1 font-medium" />
+          <th className="font-medium">PA</th>
+          <th className="font-medium">K%</th>
+          <th className="font-medium">BB%</th>
+          <th className="font-medium">Hit%</th>
+          <th className="font-medium">HR%</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.flatMap(([label, cur, prev]) =>
+          [["this season", cur], ["last season", prev]].map(([when, l]) => {
+            const s = l as StatLine;
+            return (
+              <tr key={`${label}-${when}`} className="border-t border-line/60">
+                <td className="py-1 text-left !pl-0"><span className="block text-white">{label}</span><span className="block text-[10px]">{when as string}</span></td>
+                <td>{s.pa}</td>
+                <td>{rate(s.k, s.pa)}</td>
+                <td>{rate(s.bb, s.pa)}</td>
+                <td>{rate(s.h, s.pa)}</td>
+                <td>{rate(s.hr, s.pa)}</td>
+              </tr>
+            );
+          }),
+        )}
+      </tbody>
+    </table>
+  );
 }

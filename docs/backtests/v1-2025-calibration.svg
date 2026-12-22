@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 660" width="1010" height="660" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="1010" height="660" fill="#ffffff"/>
+<text x="70" y="28" font-size="16" font-weight="600" fill="#191919">Calibration by outcome: model v1, 183,245 plate appearances</text>
+<text x="70" y="46" font-size="12" fill="#666666">Each dot is one tenth of PAs, sorted by predicted chance. Dashed line = perfect calibration. Axes differ per panel.</text>
+<text x="70" y="70" font-size="13" font-weight="600" fill="#191919">Strikeout</text>
+<text x="320" y="70" font-size="11" fill="#666666" text-anchor="end">ECE 0.34%</text>
+<line x1="70" x2="320" y1="290" y2="290" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="294" font-size="10" fill="#666666" text-anchor="end">9.8%</text>
+<text x="70" y="306" font-size="10" fill="#666666" text-anchor="middle">9.8%</text>
+<line x1="70" x2="320" y1="237.5" y2="237.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="241.5" font-size="10" fill="#666666" text-anchor="end">16.7%</text>
+<text x="132.5" y="306" font-size="10" fill="#666666" text-anchor="middle">16.7%</text>
+<line x1="70" x2="320" y1="185" y2="185" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="189" font-size="10" fill="#666666" text-anchor="end">23.6%</text>
+<text x="195" y="306" font-size="10" fill="#666666" text-anchor="middle">23.6%</text>
+<line x1="70" x2="320" y1="132.50000000000003" y2="132.50000000000003" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="136.50000000000003" font-size="10" fill="#666666" text-anchor="end">30.6%</text>
+<text x="257.5" y="306" font-size="10" fill="#666666" text-anchor="middle">30.6%</text>
+<line x1="70" x2="320" y1="80" y2="80" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="84" font-size="10" fill="#666666" text-anchor="end">37.5%</text>
+<text x="320" y="306" font-size="10" fill="#666666" text-anchor="middle">37.5%</text>
+<line x1="70" y1="290" x2="320" y2="80" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="79.8,279.8 116.0,249.9 136.8,232.9 154.1,217.1 170.1,200.1 185.7,189.4 201.9,174.1 220.3,164.4 243.1,146.5 287.1,105.8" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="79.8" cy="279.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="116.0" cy="249.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="136.8" cy="232.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.1" cy="217.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.1" cy="200.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="185.7" cy="189.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="201.9" cy="174.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="220.3" cy="164.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="243.1" cy="146.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="287.1" cy="105.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="195" y="324" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(20 185) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+<text x="390" y="70" font-size="13" font-weight="600" fill="#191919">Walk</text>
+<text x="640" y="70" font-size="11" fill="#666666" text-anchor="end">ECE 0.24%</text>
+<line x1="390" x2="640" y1="290" y2="290" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="294" font-size="10" fill="#666666" text-anchor="end">3.4%</text>
+<text x="390" y="306" font-size="10" fill="#666666" text-anchor="middle">3.4%</text>
+<line x1="390" x2="640" y1="237.5" y2="237.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="241.5" font-size="10" fill="#666666" text-anchor="end">6.8%</text>
+<text x="452.5" y="306" font-size="10" fill="#666666" text-anchor="middle">6.8%</text>
+<line x1="390" x2="640" y1="185.00000000000003" y2="185.00000000000003" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="189.00000000000003" font-size="10" fill="#666666" text-anchor="end">10.2%</text>
+<text x="515" y="306" font-size="10" fill="#666666" text-anchor="middle">10.2%</text>
+<line x1="390" x2="640" y1="132.5" y2="132.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="136.5" font-size="10" fill="#666666" text-anchor="end">13.6%</text>
+<text x="577.5" y="306" font-size="10" fill="#666666" text-anchor="middle">13.6%</text>
+<line x1="390" x2="640" y1="80" y2="80" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="84" font-size="10" fill="#666666" text-anchor="end">16.9%</text>
+<text x="640" y="306" font-size="10" fill="#666666" text-anchor="middle">16.9%</text>
+<line x1="390" y1="290" x2="640" y2="80" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="396.9,280.8 420.3,259.6 435.3,244.3 448.7,236.8 461.9,229.8 476.0,215.6 492.1,197.6 511.7,185.5 540.0,166.7 611.6,107.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="396.9" cy="280.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.3" cy="259.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="435.3" cy="244.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="448.7" cy="236.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="461.9" cy="229.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="476.0" cy="215.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="492.1" cy="197.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="511.7" cy="185.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="540.0" cy="166.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="611.6" cy="107.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="515" y="324" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(340 185) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+<text x="710" y="70" font-size="13" font-weight="600" fill="#191919">In-Play Out</text>
+<text x="960" y="70" font-size="11" fill="#666666" text-anchor="end">ECE 0.37%</text>
+<line x1="710" x2="960" y1="290" y2="290" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="294" font-size="10" fill="#666666" text-anchor="end">28.5%</text>
+<text x="710" y="306" font-size="10" fill="#666666" text-anchor="middle">28.5%</text>
+<line x1="710" x2="960" y1="237.5" y2="237.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="241.5" font-size="10" fill="#666666" text-anchor="end">36.6%</text>
+<text x="772.5" y="306" font-size="10" fill="#666666" text-anchor="middle">36.6%</text>
+<line x1="710" x2="960" y1="185.00000000000003" y2="185.00000000000003" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="189.00000000000003" font-size="10" fill="#666666" text-anchor="end">44.6%</text>
+<text x="835" y="306" font-size="10" fill="#666666" text-anchor="middle">44.6%</text>
+<line x1="710" x2="960" y1="132.49999999999997" y2="132.49999999999997" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="136.49999999999997" font-size="10" fill="#666666" text-anchor="end">52.7%</text>
+<text x="897.5" y="306" font-size="10" fill="#666666" text-anchor="middle">52.7%</text>
+<line x1="710" x2="960" y1="80" y2="80" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="84" font-size="10" fill="#666666" text-anchor="end">60.8%</text>
+<text x="960" y="306" font-size="10" fill="#666666" text-anchor="middle">60.8%</text>
+<line x1="710" y1="290" x2="960" y2="80" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="736.2,269.3 787.0,223.0 806.4,211.8 820.7,196.7 833.1,189.0 844.9,182.8 857.0,166.7 870.1,158.5 886.3,143.5 917.1,120.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="736.2" cy="269.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="787.0" cy="223.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="806.4" cy="211.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="820.7" cy="196.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="833.1" cy="189.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="844.9" cy="182.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="857.0" cy="166.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="870.1" cy="158.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="886.3" cy="143.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="917.1" cy="120.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="835" y="324" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(660 185) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+<text x="70" y="370" font-size="13" font-weight="600" fill="#191919">Hit</text>
+<text x="320" y="370" font-size="11" fill="#666666" text-anchor="end">ECE 0.32%</text>
+<line x1="70" x2="320" y1="590" y2="590" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="594" font-size="10" fill="#666666" text-anchor="end">13.0%</text>
+<text x="70" y="606" font-size="10" fill="#666666" text-anchor="middle">13.0%</text>
+<line x1="70" x2="320" y1="537.5" y2="537.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="541.5" font-size="10" fill="#666666" text-anchor="end">16.3%</text>
+<text x="132.5" y="606" font-size="10" fill="#666666" text-anchor="middle">16.3%</text>
+<line x1="70" x2="320" y1="485" y2="485" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="489" font-size="10" fill="#666666" text-anchor="end">19.7%</text>
+<text x="195" y="606" font-size="10" fill="#666666" text-anchor="middle">19.7%</text>
+<line x1="70" x2="320" y1="432.5" y2="432.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="436.5" font-size="10" fill="#666666" text-anchor="end">23.1%</text>
+<text x="257.5" y="606" font-size="10" fill="#666666" text-anchor="middle">23.1%</text>
+<line x1="70" x2="320" y1="380" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="384" font-size="10" fill="#666666" text-anchor="end">26.5%</text>
+<text x="320" y="606" font-size="10" fill="#666666" text-anchor="middle">26.5%</text>
+<line x1="70" y1="590" x2="320" y2="380" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="102.3,567.6 132.4,546.5 148.7,530.5 161.9,509.1 174.2,500.9 186.3,490.0 199.1,483.3 213.9,471.7 233.3,463.2 275.4,425.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="102.3" cy="567.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="132.4" cy="546.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="148.7" cy="530.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="161.9" cy="509.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="174.2" cy="500.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="186.3" cy="490.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="199.1" cy="483.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="213.9" cy="471.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="233.3" cy="463.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="275.4" cy="425.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="195" y="624" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(20 485) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+<text x="390" y="370" font-size="13" font-weight="600" fill="#191919">Home Run</text>
+<text x="640" y="370" font-size="11" fill="#666666" text-anchor="end">ECE 0.09%</text>
+<line x1="390" x2="640" y1="590" y2="590" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="594" font-size="10" fill="#666666" text-anchor="end">1.2%</text>
+<text x="390" y="606" font-size="10" fill="#666666" text-anchor="middle">1.2%</text>
+<line x1="390" x2="640" y1="537.5" y2="537.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="541.5" font-size="10" fill="#666666" text-anchor="end">2.4%</text>
+<text x="452.5" y="606" font-size="10" fill="#666666" text-anchor="middle">2.4%</text>
+<line x1="390" x2="640" y1="485" y2="485" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="489" font-size="10" fill="#666666" text-anchor="end">3.5%</text>
+<text x="515" y="606" font-size="10" fill="#666666" text-anchor="middle">3.5%</text>
+<line x1="390" x2="640" y1="432.5" y2="432.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="436.5" font-size="10" fill="#666666" text-anchor="end">4.7%</text>
+<text x="577.5" y="606" font-size="10" fill="#666666" text-anchor="middle">4.7%</text>
+<line x1="390" x2="640" y1="380" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="384" y="384" font-size="10" fill="#666666" text-anchor="end">5.8%</text>
+<text x="640" y="606" font-size="10" fill="#666666" text-anchor="middle">5.8%</text>
+<line x1="390" y1="590" x2="640" y2="380" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="406.7,583.9 432.8,554.9 448.2,542.0 461.6,524.5 474.6,523.0 488.2,499.2 503.3,486.3 521.7,478.7 547.5,454.9 611.3,404.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="406.7" cy="583.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="432.8" cy="554.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="448.2" cy="542.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="461.6" cy="524.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="474.6" cy="523.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="488.2" cy="499.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="503.3" cy="486.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="521.7" cy="478.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="547.5" cy="454.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="611.3" cy="404.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="515" y="624" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(340 485) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+<text x="710" y="370" font-size="13" font-weight="600" fill="#191919">Void</text>
+<text x="960" y="370" font-size="11" fill="#666666" text-anchor="end">ECE 0.19%</text>
+<line x1="710" x2="960" y1="590" y2="590" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="594" font-size="10" fill="#666666" text-anchor="end">1.0%</text>
+<text x="710" y="606" font-size="10" fill="#666666" text-anchor="middle">1.0%</text>
+<line x1="710" x2="960" y1="537.5" y2="537.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="541.5" font-size="10" fill="#666666" text-anchor="end">4.1%</text>
+<text x="772.5" y="606" font-size="10" fill="#666666" text-anchor="middle">4.1%</text>
+<line x1="710" x2="960" y1="485" y2="485" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="489" font-size="10" fill="#666666" text-anchor="end">7.3%</text>
+<text x="835" y="606" font-size="10" fill="#666666" text-anchor="middle">7.3%</text>
+<line x1="710" x2="960" y1="432.5" y2="432.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="436.5" font-size="10" fill="#666666" text-anchor="end">10.5%</text>
+<text x="897.5" y="606" font-size="10" fill="#666666" text-anchor="middle">10.5%</text>
+<line x1="710" x2="960" y1="380" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="704" y="384" font-size="10" fill="#666666" text-anchor="end">13.6%</text>
+<text x="960" y="606" font-size="10" fill="#666666" text-anchor="middle">13.6%</text>
+<line x1="710" y1="590" x2="960" y2="380" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polyline points="713.4,588.2 718.5,583.4 721.8,584.1 724.8,577.9 727.9,576.4 731.7,570.7 736.8,566.3 745.6,563.5 763.6,544.1 915.2,400.6" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="713.4" cy="588.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="718.5" cy="583.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="721.8" cy="584.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="724.8" cy="577.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="727.9" cy="576.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="731.7" cy="570.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="736.8" cy="566.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="745.6" cy="563.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="763.6" cy="544.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="915.2" cy="400.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="835" y="624" font-size="11" fill="#666666" text-anchor="middle">predicted</text>
+<text transform="translate(660 485) rotate(-90)" font-size="11" fill="#666666" text-anchor="middle">observed</text>
+</svg>

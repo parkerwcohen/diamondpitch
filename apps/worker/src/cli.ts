@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { fetchSchedule, MlbLiveSource, ReplaySource, type GameEventSource } from "@dp/providers";
 import { makePool } from "./db";
 import { GameEngine } from "./engine";
-import { LeagueAverageOddsProvider } from "./odds-provider";
+import { defaultOddsProvider } from "./odds-v1";
 import { loadFeedCached } from "./feed-cache";
 
 async function main() {
@@ -23,7 +23,7 @@ async function main() {
   });
   const pool = makePool();
   const engine = new GameEngine(pool, {
-    odds: new LeagueAverageOddsProvider(),
+    odds: defaultOddsProvider(),
     log: (m, x) => console.log(`[engine] ${m}`, x ?? ""),
   });
 

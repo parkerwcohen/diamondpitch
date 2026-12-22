@@ -32,7 +32,7 @@ export async function newFan(): Promise<{ client: SupabaseClient; userId: string
  * A scripted game built from the fixture feed, re-keyed so every test gets a fresh game.
  * Timestamps are re-based onto "now" so lock/late checks use realistic times.
  */
-export function scriptedGame(opts: { ab0Result?: string } = {}) {
+export function scriptedGame(opts: { ab0Result?: string; officialDate?: string } = {}) {
   const runId = randomUUID().slice(0, 8);
   const pid = `replay-999001-${runId}`;
   const feed = parseFeed(makeFeed({ ab0Result: opts.ab0Result }));
@@ -40,7 +40,7 @@ export function scriptedGame(opts: { ab0Result?: string } = {}) {
   const events = feedToEvents(feed);
   const info: GameInfoEvent = {
     kind: "GAME_INFO", idempotencyKey: `${pid}:info`, providerGameId: pid, providerTs: new Date().toISOString(),
-    officialDate: "2026-12-21", scheduledStart: new Date().toISOString(),
+    officialDate: opts.officialDate ?? "2026-12-21", scheduledStart: new Date().toISOString(),
     home: { providerId: "10", abbreviation: "HOM", name: "Home Club" }, away: { providerId: "20", abbreviation: "AWY", name: "Away Club" },
     venue: { providerId: "7", name: "Test Park" }, status: "pregame", detailedStatus: "Pre-Game", sourceGameId: "999001",
   };

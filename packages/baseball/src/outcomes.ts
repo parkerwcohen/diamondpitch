@@ -80,6 +80,8 @@ export const EVENT_CODE_RULES: Readonly<Record<string, Rule>> = {
   runner_double_play: { kind: "VOID", note: "PA ended by runner DP" },
   other_out: { kind: "VOID", note: "PA ended by runner out" },
   runner_interference: { kind: "VOID", note: "PA ended by runner interference" },
+  // Statcast-only code: the PA was cut short (e.g. game ended on a baserunning play)
+  truncated_pa: { kind: "VOID", note: "PA truncated (Statcast code)" },
 };
 
 /**

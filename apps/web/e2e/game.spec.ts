@@ -54,3 +54,16 @@ test("clearing a pick works while the at-bat is open", async ({ page, request })
   await expect(page.getByTestId("pick-message")).toContainText("Pick cleared");
   await expect(tile).toHaveAttribute("aria-pressed", "false");
 });
+
+test("odds info shows the player-specific model, its backtest status and the matchup stats", async ({ page, request }) => {
+  const { gameId } = await startReplay(request, 1);
+  await page.goto(`/games/${gameId}`);
+  await expect(page.getByTestId("status")).toContainText("Make your call", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Odds info" }).click();
+  await expect(page.getByTestId("model-name")).toHaveText("v1");
+  await expect(page.getByTestId("validated")).toHaveText(/BACKTESTED|UNVALIDATED/);
+  const stats = page.getByTestId("matchup-stats");
+  await expect(stats).toBeVisible();
+  await expect(stats).toContainText("Batter vs");
+  await expect(stats).toContainText("Pitcher vs");
+});

@@ -43,6 +43,7 @@ const VOID_CASES: Array<[string, string]> = [
   ["inning ends on pickoff CS", "pickoff_caught_stealing_2b"],
   ["runner out", "other_out"],
   ["CS DP", "cs_double_play"],
+  ["Statcast truncated PA", "truncated_pa"],
 ];
 
 describe("settlement mapping", () => {

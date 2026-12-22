@@ -12,10 +12,11 @@ apps/web          Next.js 16 PWA: Schedule + Live Game Center (mobile-first)
 apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine
 packages/core     Sport-agnostic interfaces (for future NFL/NBA modes)
 packages/baseball Settlement mapping, at-bat state machine, grading + ledger math
-packages/odds     Pricing (10 × 0.90 / p, clamped) + placeholder league-average model
-packages/providers MLB Stats API adapter, live poller, historical replay feed
+packages/odds     Pricing (10 × 0.90 / p, clamped), odds model v1, backtest metrics
+packages/providers MLB Stats API adapter, live poller, replay feed, Baseball Savant + weather parsers
 supabase/         SQL migrations (schema, RLS, submit_prediction), local config
 docs/             Inspection, data-provider research, implementation plan, phase reports
+docs/backtests/   Generated backtest reports + calibration charts (aggregate numbers only)
 prototype/        The original static prototype (reference only)
 ```
 
@@ -36,12 +37,24 @@ You need Node 22+ and Docker.
    ```bash
    npm run seed:league
    ```
-4. Configure the web app: copy `apps/web/.env.example` to `apps/web/.env.local` and paste the `ANON_KEY`.
-5. Start the app and open http://localhost:3000 on your laptop or phone (same Wi-Fi: use your laptop's IP):
+4. Load play-by-play history for the player-specific odds (Baseball Savant, ~15 minutes the first time; cached after):
+   ```bash
+   npm run savant:download -- 2023 2024 2025
+   npm run savant:verify -- 2023 2024 2025
+   npm run savant:load -- 2023 2024 2025
+   ```
+   `savant:verify` checks every season against MLB's official totals (exact match). Without this step the app falls back to league-average odds and says so.
+5. Mark the model as validated by running its backtest (writes the result to your local database):
+   ```bash
+   npm run backtest -- --season 2025 --model v1 --save
+   ```
+   Until a backtest passes, odds show as UNVALIDATED.
+6. Configure the web app: copy `apps/web/.env.example` to `apps/web/.env.local` and paste the `ANON_KEY`.
+7. Start the app and open http://localhost:3000 on your laptop or phone (same Wi-Fi: use your laptop's IP):
    ```bash
    npm run dev
    ```
-6. Tap **Start replay** to play a real 2025 game as if it were live (10× speed is comfortable).
+8. Tap **Start replay** to play a real 2025 game as if it were live (10× speed is comfortable).
 
 You can also replay from the terminal:
 ```bash
@@ -50,6 +63,15 @@ npm run replay -- --game 776258 --speed 10
 Options: `--from <atBatIndex>`, `--pregame <seconds>`, `--outage <atBatIndex>:<seconds>` (simulates a feed outage, so predictions pause).
 
 Behind a corporate/cloud proxy, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
+
+## Odds model and backtest
+
+```bash
+npm run weather:download -- 2023 2024 2025        # game-time weather (only the v1.1 challenger uses it)
+npm run backtest -- --season 2024 --model v1 --tune  # tune on 2024 (never on the test season)
+npm run backtest -- --season 2025 --model v1         # held-out test; writes docs/backtests/v1-2025.md
+```
+How the model works and the results: `docs/PHASE3_REPORT.md`.
 
 ## Tests
 
@@ -63,4 +85,4 @@ If Playwright can't find its browser, install it with `npx playwright install ch
 
 ## Data and licensing
 
-Development uses the free MLB Stats API, which is **not licensed for commercial use**. Downloaded game feeds are cached in `data/cache/` and are git-ignored on purpose: never commit them, since this repo is public. Read `docs/DATA_PROVIDERS.md` before any public launch.
+Development uses the free MLB Stats API and Baseball Savant, which are **not licensed for commercial use**. Downloaded feeds, play-by-play and weather are cached in `data/cache/` and are git-ignored on purpose: never commit them, since this repo is public. Read `docs/DATA_PROVIDERS.md` before any public launch.

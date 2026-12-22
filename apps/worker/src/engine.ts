@@ -274,7 +274,7 @@ export class GameEngine {
   // ───────────────────────── odds ─────────────────────────
 
   private async createSnapshot(c: PoolClient, ab: AtBatRow): Promise<string> {
-    const g = await c.query(`select extract(year from official_date)::int as season from public.games where id = $1`, [ab.game_id]);
+    const g = await c.query(`select extract(year from coalesce(stats_as_of, official_date))::int as season from public.games where id = $1`, [ab.game_id]);
     const out = await this.opts.odds.compute(c, { gameId: ab.game_id, atBatId: ab.id, season: g.rows[0].season, batterId: ab.batter_id, pitcherId: ab.pitcher_id });
     const model = await c.query(`select id, validated from public.model_versions where name = $1`, [out.modelName]);
     if (!model.rowCount) throw new Error(`model_versions row missing for ${out.modelName}`);
@@ -374,22 +374,22 @@ export class GameEngine {
 
   private async upsertGame(
     c: PoolClient,
-    e: { providerGameId: string; officialDate: string; scheduledStart: string; home: TeamRef; away: TeamRef; venue?: VenueRef; status: string; detailedStatus: string; sourceGameId?: string },
+    e: { providerGameId: string; officialDate: string; scheduledStart: string; home: TeamRef; away: TeamRef; venue?: VenueRef; status: string; detailedStatus: string; sourceGameId?: string; statsAsOf?: string },
   ): Promise<string> {
     const home = await this.upsertTeam(c, e.home);
     const away = await this.upsertTeam(c, e.away);
     const venue = e.venue ? await this.upsertVenue(c, e.venue) : null;
     const provider = providerOf(e.providerGameId);
     const r = await c.query(
-      `insert into public.games (provider, provider_game_id, source_game_id, official_date, scheduled_start, status, detailed_status, home_team_id, away_team_id, venue_id, is_replay)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      `insert into public.games (provider, provider_game_id, source_game_id, official_date, scheduled_start, status, detailed_status, home_team_id, away_team_id, venue_id, is_replay, stats_as_of)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
        on conflict (provider, provider_game_id) do update set
-         official_date = excluded.official_date, scheduled_start = excluded.scheduled_start,
+         official_date = excluded.official_date, stats_as_of = excluded.stats_as_of, scheduled_start = excluded.scheduled_start,
          home_team_id = excluded.home_team_id, away_team_id = excluded.away_team_id, venue_id = excluded.venue_id,
          status = case when games.status in ('scheduled','pregame') then excluded.status else games.status end,
          detailed_status = case when games.status in ('scheduled','pregame') then excluded.detailed_status else games.detailed_status end
        returning id`,
-      [provider, e.providerGameId, e.sourceGameId ?? null, e.officialDate, e.scheduledStart, e.status, e.detailedStatus, home, away, venue, provider === "replay"],
+      [provider, e.providerGameId, e.sourceGameId ?? null, e.officialDate, e.scheduledStart, e.status, e.detailedStatus, home, away, venue, provider === "replay", e.statsAsOf ?? null],
     );
     return r.rows[0].id;
   }

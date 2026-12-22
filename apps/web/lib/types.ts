@@ -19,6 +19,16 @@ export interface Snapshot {
   id: string; probabilities: Record<Outcome, number>; void_probability: number;
   multipliers: Record<Outcome, number>; points: Record<Outcome, number>; validated: boolean;
   model: { name: string } | null;
+  inputs?: SnapshotInputs | null;
+}
+export interface StatLine { pa: number; k: number; bb: number; h: number; hr: number }
+/** Subset of what the v1 model stores on each snapshot (see apps/worker/src/odds-v1.ts). */
+export interface SnapshotInputs {
+  asOf?: string;
+  fallbackReason?: string;
+  batter?: { vsHand: "L" | "R"; season: StatLine; prevSeason: StatLine };
+  pitcher?: { vsSide: "L" | "R"; season: StatLine; prevSeason: StatLine };
+  parkFactor?: number[] | null;
 }
 export interface AtBatRow {
   id: string; at_bat_index: number; inning: number | null; half: string | null; state: string;

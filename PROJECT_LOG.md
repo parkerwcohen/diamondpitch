@@ -15,9 +15,14 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-21: Pitch-clock violations lock the at-bat; "Automatic Ball - Intentional" is the IBB lock signal.
 - 2026-12-21: Scorer-ruling-pending holds settlement; a result that flips back gets a fresh revision key.
 - 2026-12-21: Cached MLB feeds stay out of git (public repo). Tests use a hand-written fixture; real-game tests run only when the cache exists.
+- 2026-12-22: Odds history comes from Baseball Savant play-by-play (2023–2025), filtered server-side to PA-ending pitches; each season is checked against MLB's official totals (exact match). `truncated_pa` settles as VOID.
+- 2026-12-22: Model v1 = platoon splits + two-level empirical-Bayes shrinkage + odds-ratio + park + base/out state. Tuned on 2024 only; 2025 is the held-out test.
+- 2026-12-22: Pass criteria fixed in code before testing (beat baseline on log loss and Brier, calibration ≤ 0.5 pt and ECE ≤ 1% per outcome, 9 ± 0.5 points per pick). v1 passed and is labelled BACKTESTED.
+- 2026-12-22: v1.1 (weather + Statcast contact) not adopted: better log loss but failed the HR points check; not re-tuned on the test season.
+- 2026-12-22: Replays keep their original date in `games.stats_as_of` so odds only use history from before the real game.
 
 ## Status
-Phase 2 (core game + replay feed) done and tested: see `docs/PHASE2_REPORT.md`. All unit, database and Playwright tests pass.
+Phase 3 (odds engine v1 + backtest) done and tested: see `docs/PHASE3_REPORT.md` and `docs/backtests/v1-2025.md`. 157 unit/database tests and 8 Playwright tests pass.
 
 ## Next step
-Phase 3: odds engine v1 (player splits, empirical-Bayes shrinkage, log5, park factors), snapshots per model version, `npm run backtest -- --season 2025 --model v1`, calibration report.
+Phase 4: accounts and points (email/Google/Apple sign-in, profiles, pick history, accuracy, streaks, ledger reconciliation job).

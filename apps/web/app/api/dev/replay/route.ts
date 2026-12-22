@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ReplaySource } from "@dp/providers";
-import { GameEngine, LeagueAverageOddsProvider, loadFeedCached, makePool } from "@dp/worker";
+import { defaultOddsProvider, GameEngine, loadFeedCached, makePool } from "@dp/worker";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   reg.pool ??= makePool();
   const pool = reg.pool;
-  const engine = new GameEngine(pool, { odds: new LeagueAverageOddsProvider() });
+  const engine = new GameEngine(pool, { odds: defaultOddsProvider() });
   const feed = await loadFeedCached(gamePk);
   const source = new ReplaySource(feed, { speed, runId: Date.now().toString(36), pregameMs: pregameSec * 1000, fromAtBat, maxWaitMs: 15_000 });
   reg.running.set(source.providerGameId, source);

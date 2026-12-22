@@ -68,7 +68,7 @@ export class ReplaySource implements GameEventSource {
     await onEvent({
       ...info, idempotencyKey: rekey("info"), providerGameId: pid, providerTs: new Date(now()).toISOString(),
       scheduledStart: startIso, officialDate: slateDate(base), status: "pregame", detailedStatus: "Pre-Game",
-      sourceGameId: String(this.feed.gamePk),
+      sourceGameId: String(this.feed.gamePk), statsAsOf: info.officialDate,
     });
     await waitUntil(startIso);
     if (this.stopped) return;
