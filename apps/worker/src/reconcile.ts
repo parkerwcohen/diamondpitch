@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import { computeFromSource, diffStats, rebuildUserStats, statsRowFromDb } from "./user-stats";
+import { diffLeaderboard, rebuildAllLeaderboards, type LeaderboardMismatch } from "./leaderboards";
 
 export interface ReconcileReport {
   checkedUsers: number;
@@ -8,6 +9,8 @@ export interface ReconcileReport {
   predictionMismatches: Array<{ predictionId: string; awarded: number; ledger: number }>;
   /** picks still locked on an at-bat that is already settled or voided */
   stuckPicks: number;
+  /** leaderboard rows that disagree with predictions + the ledger */
+  leaderboardMismatches: LeaderboardMismatch[];
   repaired: number;
   ok: boolean;
 }
@@ -21,7 +24,7 @@ export interface ReconcileReport {
  */
 export async function reconcile(pool: Pool, opts: { repair?: boolean; batchSize?: number } = {}): Promise<ReconcileReport> {
   const batch = opts.batchSize ?? 500;
-  const report: ReconcileReport = { checkedUsers: 0, statsMismatches: [], predictionMismatches: [], stuckPicks: 0, repaired: 0, ok: true };
+  const report: ReconcileReport = { checkedUsers: 0, statsMismatches: [], predictionMismatches: [], stuckPicks: 0, leaderboardMismatches: [], repaired: 0, ok: true };
   const c = await pool.connect();
   try {
     const users = await c.query(
@@ -56,6 +59,14 @@ export async function reconcile(pool: Pool, opts: { repair?: boolean; batchSize?
     );
     report.stuckPicks = stuck.rows[0].n;
 
+    report.leaderboardMismatches = await diffLeaderboard(c);
+    if (opts.repair && report.leaderboardMismatches.length) {
+      await c.query("begin");
+      await rebuildAllLeaderboards(c);
+      await c.query("commit");
+      report.repaired += report.leaderboardMismatches.length;
+    }
+
     if (opts.repair && report.statsMismatches.length) {
       const toFix = report.statsMismatches.map((m) => m.userId);
       for (let i = 0; i < toFix.length; i += batch) {
@@ -63,14 +74,15 @@ export async function reconcile(pool: Pool, opts: { repair?: boolean; batchSize?
         await rebuildUserStats(c, toFix.slice(i, i + batch));
         await c.query("commit");
       }
-      report.repaired = toFix.length;
+      report.repaired += toFix.length;
     }
-    report.ok = !report.statsMismatches.length && !report.predictionMismatches.length && report.stuckPicks === 0;
+    report.ok = !report.statsMismatches.length && !report.predictionMismatches.length && report.stuckPicks === 0 && !report.leaderboardMismatches.length;
     await c.query(
       `insert into public.audit_log (actor, action, entity, entity_id, details) values ('worker', 'reconcile', 'system', null, $1)`,
       [JSON.stringify({
         ok: report.ok, checkedUsers: report.checkedUsers, statsMismatches: report.statsMismatches.length,
-        predictionMismatches: report.predictionMismatches.length, stuckPicks: report.stuckPicks, repaired: report.repaired,
+        predictionMismatches: report.predictionMismatches.length, stuckPicks: report.stuckPicks,
+        leaderboardMismatches: report.leaderboardMismatches.length, repaired: report.repaired,
       })],
     );
     return report;

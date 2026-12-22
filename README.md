@@ -3,12 +3,12 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 4 (accounts, profiles, pick history, accuracy, streaks) done. See `PROJECT_LOG.md` and `docs/`.
+**Status:** Phase 5 (leaderboards, friends, private leagues, competitions) done. See `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 
 ```
-apps/web          Next.js 16 PWA: Schedule, Live Game Center, Profile, Pick history, Account (mobile-first)
+apps/web          Next.js 16 PWA: Games, Live Game Center, Leaderboards, Leagues, Friends, Profile (mobile-first)
 apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine, nightly reconcile
 packages/core     Sport-agnostic interfaces (for future NFL/NBA modes)
 packages/baseball Settlement mapping, at-bat state machine, grading + ledger math
@@ -67,11 +67,12 @@ Options: `--from <atBatIndex>`, `--pregame <seconds>`, `--outage <atBatIndex>:<s
 
 Behind a corporate/cloud proxy, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
 
-## Nightly reconciliation
+## Nightly jobs
 
 ```bash
-npm run worker -- reconcile            # check stats and points caches against the ledger
-npm run worker -- reconcile --repair   # also rebuild mismatched fan stats (never touches the ledger)
+npm run worker -- reconcile            # check stats, leaderboards and points against the ledger
+npm run worker -- reconcile --repair   # also rebuild mismatched stats/leaderboards (never touches the ledger)
+npm run worker -- competitions         # freeze daily/weekly/season winners once their games are final
 ```
 Exits with an error if anything disagrees, and writes each run to `audit_log`.
 

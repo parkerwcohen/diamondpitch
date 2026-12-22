@@ -40,8 +40,9 @@ test("profile shows points, record and 'not enough data' for a new guest", async
   await expect(page.getByTestId("points-all-time")).toHaveText("0");
   await expect(page.getByTestId("accuracy")).toHaveText("—");
   await expect(page.getByTestId("accuracy-note")).toContainText("Not enough data");
-  // Bottom nav has a Profile tab.
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Profile/ })).toBeVisible();
+  // Profile is one tap from More in the bottom nav.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /More/ }).click();
+  await expect(page.getByRole("link", { name: /My profile/ })).toBeVisible();
 });
 
 test("set a username and favorite team; server rejects a bad one", async ({ page }) => {
@@ -145,7 +146,7 @@ test("delete account: profile anonymized, login blocked, device becomes a new gu
 });
 
 test("pages fit a phone screen without sideways scrolling", async ({ page }) => {
-  for (const path of ["/profile", "/account", "/history"]) {
+  for (const path of ["/profile", "/account", "/history", "/leaderboards", "/friends", "/leagues", "/more"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { computeFromSource, diffStats, statsRowFromDb } from "../src/user-stats";
+import { diffLeaderboard } from "../src/leaderboards";
 import type pg from "pg";
 import { ReplaySource } from "@dp/providers";
 import { cacheDir, loadFeedCached } from "../src/feed-cache";
@@ -73,6 +74,11 @@ describe.skipIf(!HAVE)("full historical game through the replay feed", () => {
       for (const row of stored.rows) expect(diffStats(statsRowFromDb(row), truth.get(row.user_id)!)).toEqual([]);
       const best = Math.max(...[...truth.values()].map((t) => t.longestStreak));
       expect(best).toBeGreaterThan(0);
+      // Leaderboard rows maintained at each settlement == a rebuild from the ledger.
+      const idSet = new Set(ids);
+      expect((await diffLeaderboard(c)).filter((m) => idSet.has(m.userId))).toEqual([]);
+      const lb = await c.query(`select count(distinct user_id)::int n from public.leaderboard_entries where user_id = any($1::uuid[])`, [ids]);
+      expect(lb.rows[0].n).toBe(ids.length);
     } finally {
       c.release();
     }

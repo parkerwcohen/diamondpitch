@@ -31,11 +31,17 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-22: Found in testing: MLB stamps an at-bat's start only ~4 s before the first pitch (median), while plays are ~28 s apart. Replays now open the next batter 2 s after the previous result (leadoff: 20 s early). Live mode still opens at MLB's timestamp: must switch to the feed's "due up" batter before launch.
 - 2026-12-22: Fixed for live: the poller opens the next at-bat from the linescore's due-up batter and current pitcher as soon as the previous play is final (leadoff: as soon as the game is live). Only when the linescore's batting team is the one that should bat (it lags at half-inning changes: in the real Braves–Tigers feed it still showed Detroit's next batter after the final out), and never once the game could be over. A pitching change or pinch hitter announced before MLB creates the at-bat becomes a PITCHER_CHANGE (re-price; picks keep their odds) or BATTER_CHANGE (picks voided, re-pick allowed). If a game ends with an at-bat open, the engine already voids it.
 
+- 2026-12-23: Leaderboards: one row per fan per period (day/week/month/season), updated in the settlement transaction; friends and league boards filter those rows. Corrections rebuild affected fans from the ledger; the nightly reconcile compares every row with the ledger.
+- 2026-12-23: Movement arrows = rank now vs. rank before today's points (no arrows on the daily board). Season = calendar year.
+- 2026-12-23: Opting out of leaderboards hides you from the global board and global competitions, not from friends or your leagues.
+- 2026-12-23: League logos are color badges with initials (no image uploads to moderate). Invite codes are 8 characters without look-alike letters; join attempts are rate-limited so codes can't be guessed.
+- 2026-12-23: Competitions freeze only when the period is over and every game in it is final and settled. Titles only, no prizes.
+
 ## Status
-Phase 4 (accounts, profiles, pick history, accuracy, streaks, reconciliation) done and tested: see `docs/PHASE4_REPORT.md`.
+Phase 5 (leaderboards, friends, private leagues, competitions) done and tested: see `docs/PHASE5_REPORT.md`. Phase 4: `docs/PHASE4_REPORT.md`.
 
 ## Known issues to check before launch
 - Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
-Phase 5: competition (leaderboards, friends, private leagues).
+Phase 6: social (watch parties, activity feeds, reactions, notifications, share cards).

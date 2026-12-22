@@ -27,16 +27,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto max-w-xl px-4 pb-28 pt-4">{children}</main>
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line/60 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-          <div className="mx-auto grid max-w-xl grid-cols-3">
-            <Link href="/" className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-white">
-              <span aria-hidden className="text-lg">▦</span>Schedule
-            </Link>
-            <Link href="/?view=live" className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-white">
-              <span aria-hidden className="text-lg text-live">●</span>Live
-            </Link>
-            <Link href="/profile" className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-white">
-              <span aria-hidden className="text-lg">◉</span>Profile
-            </Link>
+          <div className="mx-auto grid max-w-xl grid-cols-5">
+            {([["/", "▦", "Games", ""], ["/?view=live", "●", "Live", "text-live"], ["/leaderboards", "▲", "Ranks", ""], ["/leagues", "🏆", "Leagues", ""], ["/more", "☰", "More", ""]] as const).map(([href, icon, label, cls]) => (
+              <Link key={label} href={href} className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted hover:text-white">
+                <span aria-hidden className={`text-lg ${cls}`}>{icon}</span>{label}
+              </Link>
+            ))}
           </div>
         </nav>
       </body>

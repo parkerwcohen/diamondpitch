@@ -140,6 +140,8 @@ export function ProfileView() {
       </section>
 
       <nav className="grid grid-cols-2 gap-2">
+        <Link href="/friends" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Friends</Link>
+        <Link href="/leaderboards" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Leaderboards</Link>
         <Link href="/history" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">Pick history</Link>
         <Link href="/account" className="flex min-h-12 items-center justify-center rounded-xl border border-line font-semibold">{guest ? "Save / sign in" : "Account"}</Link>
       </nav>

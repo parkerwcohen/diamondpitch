@@ -8,6 +8,7 @@ import { inputsHash, price, type OddsConfig } from "@dp/odds";
 import type { FeedHealthUpdate, GameEvent, PlayerRef, Scoreboard, TeamRef, VenueRef } from "@dp/providers";
 import type { OddsProvider } from "./odds-provider";
 import { applyIncrement, computeFromSource, lockUserStats, writeUserStats, type StatsRow } from "./user-stats";
+import { applyLeaderboardDeltas, rebuildLeaderboard } from "./leaderboards";
 
 export interface EngineOptions {
   odds: OddsProvider;
@@ -363,10 +364,17 @@ export class GameEngine {
       }
     }
 
+    const gameDate = (await c.query(`select official_date::text as d from public.games where id = $1`, [ab.game_id])).rows[0].d as string;
     if (correction) {
-      // A re-grade can change history (accuracy, streaks): rebuild those fans from source.
+      // A re-grade can change history (accuracy, streaks, standings): rebuild those fans from source.
       await writeUserStats(c, [...(await computeFromSource(c, [...stats.keys()])).values()]);
+      await rebuildLeaderboard(c, [...stats.keys()], [gameDate]);
     } else {
+      await applyLeaderboardDeltas(c, gameDate, firstGrades.map((f) => ({
+        userId: f.userId, points: f.pointsDelta,
+        graded: f.pick.status === "won" || f.pick.status === "lost" ? 1 : 0,
+        correct: f.pick.status === "won" ? 1 : 0,
+      })));
       const updated: StatsRow[] = [];
       for (const f of firstGrades) {
         const next = applyIncrement(stats.get(f.userId)!, f.pick, f.pointsDelta);

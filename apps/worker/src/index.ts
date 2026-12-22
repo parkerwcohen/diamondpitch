@@ -5,3 +5,5 @@ export * from "./feed-cache";
 export * from "./odds-v1";
 export * from "./user-stats";
 export * from "./reconcile";
+export * from "./leaderboards";
+export * from "./competitions";
