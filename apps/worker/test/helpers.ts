@@ -107,3 +107,21 @@ export async function pickAs(pool: pg.Pool, userId: string, atBatId: string, out
     c.release();
   }
 }
+
+/** Run SQL exactly as a signed-in user would through PostgREST (role authenticated + JWT claims). */
+export async function asUser<T = Record<string, unknown>>(pool: pg.Pool, userId: string | null, sql: string, params: unknown[] = []): Promise<T[]> {
+  const c = await pool.connect();
+  try {
+    await c.query("begin");
+    await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(userId ? { sub: userId, role: "authenticated" } : { role: "anon" })]);
+    await c.query(userId ? "set local role authenticated" : "set local role anon");
+    const r = await c.query(sql, params);
+    await c.query("commit");
+    return r.rows as T[];
+  } catch (e) {
+    await c.query("rollback");
+    throw e;
+  } finally {
+    c.release();
+  }
+}

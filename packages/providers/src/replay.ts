@@ -12,6 +12,13 @@ export interface ReplayOptions {
   maxWaitMs?: number;
   /** Start from this at-bat (earlier events are skipped). */
   fromAtBat?: number;
+  /**
+   * Game-time ms after the previous at-bat's result at which the next at-bat opens (default 2000),
+   * and ms before the leadoff batter's first pitch at which picks open (default 20000).
+   * MLB stamps an at-bat's start only ~4 s before its first pitch; fans get the gap between plays.
+   * Set to null to use the feed's own at-bat start times.
+   */
+  earlyOpen?: { afterPreviousMs: number; leadoffMs: number } | null;
   /** Simulate a provider outage: no events (and stale health) for durationMs after this at-bat starts. */
   outage?: { atAtBat: number; durationMs: number };
   now?: () => number;
@@ -29,6 +36,19 @@ export function slateDate(ms: number): string {
  * Replays a finished game as if it were live. Timestamps are re-based to "now" and
  * compressed by `speed`, so lock and late-pick checks behave exactly as in a live game.
  */
+/** Move each AT_BAT_START earlier: just after the previous at-bat's result (leadoff: a fixed lead). Never later than the feed. */
+export function openEarly(events: GameEvent[], opt: { afterPreviousMs: number; leadoffMs: number }): GameEvent[] {
+  const resultTs = new Map<number, number>();
+  for (const e of events) if (e.kind === "AT_BAT_RESULT" && !resultTs.has(e.atBatIndex)) resultTs.set(e.atBatIndex, Date.parse(e.providerTs));
+  return events.map((e) => {
+    if (e.kind !== "AT_BAT_START") return e;
+    const own = Date.parse(e.providerTs);
+    const prev = resultTs.get(e.atBatIndex - 1);
+    const target = prev !== undefined ? prev + opt.afterPreviousMs : own - opt.leadoffMs;
+    return target < own ? { ...e, providerTs: new Date(target).toISOString() } : e;
+  });
+}
+
 export class ReplaySource implements GameEventSource {
   private stopped = false;
   readonly providerGameId: string;
@@ -44,7 +64,8 @@ export class ReplaySource implements GameEventSource {
     const sleep = this.opts.sleep ?? realSleep;
     const speed = this.opts.speed;
     const pid = this.providerGameId;
-    const all = feedToEvents(this.feed);
+    const early = this.opts.earlyOpen === undefined ? { afterPreviousMs: 2000, leadoffMs: 20_000 } : this.opts.earlyOpen;
+    const all = early ? openEarly(feedToEvents(this.feed), early) : feedToEvents(this.feed);
     const events = all
       .map((e, seq) => ({ e, seq }))
       .filter(({ e }) => !("atBatIndex" in e) || e.atBatIndex >= (this.opts.fromAtBat ?? 0))

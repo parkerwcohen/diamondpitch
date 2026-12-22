@@ -20,9 +20,21 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-22: Pass criteria fixed in code before testing (beat baseline on log loss and Brier, calibration ≤ 0.5 pt and ECE ≤ 1% per outcome, 9 ± 0.5 points per pick). v1 passed and is labelled BACKTESTED.
 - 2026-12-22: v1.1 (weather + Statcast contact) not adopted: better log loss but failed the HR points check; not re-tuned on the test season.
 - 2026-12-22: Replays keep their original date in `games.stats_as_of` so odds only use history from before the real game.
+- 2026-12-22: Everyone starts as a guest (anonymous auth). Saving progress attaches an email with a 6-digit code on the same user id, so picks and points carry over. Codes, not magic links, because links open in a different browser than an installed PWA.
+- 2026-12-22: Email confirmation is required to attach an email (without it, Supabase applied an email change instantly, which would let anyone claim an address).
+- 2026-12-22: Google/Apple sign-in are coded but off behind `NEXT_PUBLIC_AUTH_PROVIDERS` until the accounts exist (Apple needs the $99/yr developer program: not purchased).
+- 2026-12-22: Deleting an account anonymizes the profile, frees the email and bans the login instead of hard-deleting: the ledger is append-only and league history must stay consistent.
+- 2026-12-22: Accuracy counts only won + lost; void and late are neutral. A streak is consecutive wins; void/late don't break it. Accuracy hides below 20 graded picks (10 per outcome) and says "not enough data".
+- 2026-12-22: `user_stats` is a cache updated in the settlement transaction; scoring corrections rebuild it from source. `npm run worker -- reconcile` proves cache == source and points == ledger, and can repair only the cache.
+- 2026-12-22: Points by day/week/season use the game's official date in US Eastern time.
+- 2026-12-22: "Friends only" profile visibility behaves as private until friends exist (Phase 5).
+- 2026-12-22: Found in testing: MLB stamps an at-bat's start only ~4 s before the first pitch (median), while plays are ~28 s apart. Replays now open the next batter 2 s after the previous result (leadoff: 20 s early). Live mode still opens at MLB's timestamp: must switch to the feed's "due up" batter before launch.
 
 ## Status
-Phase 3 (odds engine v1 + backtest) done and tested: see `docs/PHASE3_REPORT.md` and `docs/backtests/v1-2025.md`. 157 unit/database tests and 8 Playwright tests pass.
+Phase 4 (accounts, profiles, pick history, accuracy, streaks, reconciliation) done and tested: see `docs/PHASE4_REPORT.md`.
+
+## Known issues to fix before launch
+- Live mode opens picks only seconds before the first pitch (see the 2026-12-22 entry). Use the live feed's due-up batter.
 
 ## Next step
-Phase 4: accounts and points (email/Google/Apple sign-in, profiles, pick history, accuracy, streaks, ledger reconciliation job).
+Phase 5: competition (leaderboards, friends, private leagues).

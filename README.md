@@ -3,18 +3,18 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 2 (core game + replay feed) done. See `PROJECT_LOG.md` and `docs/`.
+**Status:** Phase 4 (accounts, profiles, pick history, accuracy, streaks) done. See `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 
 ```
-apps/web          Next.js 16 PWA: Schedule + Live Game Center (mobile-first)
-apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine
+apps/web          Next.js 16 PWA: Schedule, Live Game Center, Profile, Pick history, Account (mobile-first)
+apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine, nightly reconcile
 packages/core     Sport-agnostic interfaces (for future NFL/NBA modes)
 packages/baseball Settlement mapping, at-bat state machine, grading + ledger math
 packages/odds     Pricing (10 × 0.90 / p, clamped), odds model v1, backtest metrics
 packages/providers MLB Stats API adapter, live poller, replay feed, Baseball Savant + weather parsers
-supabase/         SQL migrations (schema, RLS, submit_prediction), local config
+supabase/         SQL migrations (schema, RLS, submit_prediction, profiles, stats), local config, email templates
 docs/             Inspection, data-provider research, implementation plan, phase reports
 docs/backtests/   Generated backtest reports + calibration charts (aggregate numbers only)
 prototype/        The original static prototype (reference only)
@@ -33,8 +33,9 @@ You need Node 22+ and Docker.
    npm run db:start
    ```
    The first start downloads images and takes a few minutes. It prints your local `ANON_KEY`.
-3. Load the league-average rates the placeholder odds use (fetches 2024–2025 totals from the MLB Stats API):
+3. Load the 30 MLB clubs (for favorite teams) and the league-average rates the placeholder odds use (fetches 2024–2025 totals from the MLB Stats API):
    ```bash
+   npm run seed:teams
    npm run seed:league
    ```
 4. Load play-by-play history for the player-specific odds (Baseball Savant, ~15 minutes the first time; cached after):
@@ -49,12 +50,14 @@ You need Node 22+ and Docker.
    npm run backtest -- --season 2025 --model v1 --save
    ```
    Until a backtest passes, odds show as UNVALIDATED.
-6. Configure the web app: copy `apps/web/.env.example` to `apps/web/.env.local` and paste the `ANON_KEY`.
+6. Configure the web app: copy `apps/web/.env.example` to `apps/web/.env.local` and paste the `ANON_KEY` and `SERVICE_ROLE_KEY` (server-only, used for account deletion).
 7. Start the app and open http://localhost:3000 on your laptop or phone (same Wi-Fi: use your laptop's IP):
    ```bash
    npm run dev
    ```
 8. Tap **Start replay** to play a real 2025 game as if it were live (10× speed is comfortable).
+
+Accounts: everyone starts as a guest. **Profile → Save / sign in** attaches an email with a 6-digit code (no password), keeping all picks and points. Locally, the emails land in Mailpit at http://127.0.0.1:54324. Google and Apple sign-in are built but off: set them up in Supabase Auth, then set `NEXT_PUBLIC_AUTH_PROVIDERS=google,apple`.
 
 You can also replay from the terminal:
 ```bash
@@ -63,6 +66,14 @@ npm run replay -- --game 776258 --speed 10
 Options: `--from <atBatIndex>`, `--pregame <seconds>`, `--outage <atBatIndex>:<seconds>` (simulates a feed outage, so predictions pause).
 
 Behind a corporate/cloud proxy, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
+
+## Nightly reconciliation
+
+```bash
+npm run worker -- reconcile            # check stats and points caches against the ledger
+npm run worker -- reconcile --repair   # also rebuild mismatched fan stats (never touches the ledger)
+```
+Exits with an error if anything disagrees, and writes each run to `audit_log`.
 
 ## Odds model and backtest
 

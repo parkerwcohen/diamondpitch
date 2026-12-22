@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { computeFromSource, diffStats, statsRowFromDb } from "../src/user-stats";
 import type pg from "pg";
 import { ReplaySource } from "@dp/providers";
 import { cacheDir, loadFeedCached } from "../src/feed-cache";
@@ -61,6 +62,20 @@ describe.skipIf(!HAVE)("full historical game through the replay feed", () => {
               coalesce((select sum(t.points) from public.point_transactions t where t.user_id = p.user_id and t.game_id = $1), 0)::int as ledger
          from public.predictions p where p.game_id = $1 group by p.user_id`, [gid]);
     for (const r of recon.rows) expect(r.ledger).toBe(r.expected);
+
+    // Stats maintained incrementally at each settlement == a full rebuild from source, for every fan.
+    const c = await pool.connect();
+    try {
+      const ids = recon.rows.map((r) => r.user_id as string);
+      const truth = await computeFromSource(c, ids);
+      const stored = await c.query(`select * from public.user_stats where user_id = any($1::uuid[])`, [ids]);
+      expect(stored.rowCount).toBe(ids.length);
+      for (const row of stored.rows) expect(diffStats(statsRowFromDb(row), truth.get(row.user_id)!)).toEqual([]);
+      const best = Math.max(...[...truth.values()].map((t) => t.longestStreak));
+      expect(best).toBeGreaterThan(0);
+    } finally {
+      c.release();
+    }
     const total = recon.rows.reduce((a, r) => a + r.ledger, 0);
     const won = await pool.query(`select count(*)::int n from public.predictions where game_id = $1 and status = 'won'`, [gid]);
     console.log(`full game: ${feed.liveData.plays.allPlays.length} at-bats (${byState.VOIDED} void), ${accepted} picks, ${won.rows[0].n} correct, ${total} points paid`);

@@ -13,7 +13,7 @@ export function supabase(): SupabaseClient {
   return client;
 }
 
-/** Phase 2: everyone plays as an anonymous fan. Phase 4 adds email/Google/Apple accounts. */
+/** Everyone can play right away as a guest; lib/auth.ts upgrades a guest to a saved account. */
 export async function ensureSession(): Promise<string> {
   const sb = supabase();
   const { data } = await sb.auth.getSession();

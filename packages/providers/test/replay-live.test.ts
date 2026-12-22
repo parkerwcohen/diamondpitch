@@ -21,8 +21,36 @@ describe("ReplaySource", () => {
     expect(out.every((e) => e.idempotencyKey.startsWith("replay-999001-t1:"))).toBe(true);
     const ts = out.map((e) => Date.parse(e.providerTs));
     for (let i = 2; i < ts.length; i++) expect(ts[i]!).toBeGreaterThanOrEqual(ts[i - 1]!);
-    // 170 s of game time at 10x = 17 s, plus 5 s pregame
-    expect(ts.at(-2)! - Date.UTC(2026, 11, 21, 18, 0, 0)).toBe(5000 + 17000);
+    // 170 s of game time + 20 s leadoff pick window at 10x = 19 s, plus 5 s pregame
+    expect(ts.at(-2)! - Date.UTC(2026, 11, 21, 18, 0, 0)).toBe(5000 + 19000);
+  });
+
+  it("opens each at-bat right after the previous result, not seconds before its first pitch", async () => {
+    const run = async (earlyOpen?: null) => {
+      const out: GameEvent[] = [];
+      await new ReplaySource(parseFeed(makeFeed()), { speed: 1, runId: "w", ...(earlyOpen === null ? { earlyOpen } : {}), ...fakeClock() }).run(async (e) => { out.push(e); });
+      return out;
+    };
+    const windows = (out: GameEvent[]) => {
+      const w: number[] = [];
+      for (const s of out.filter((e) => e.kind === "AT_BAT_START") as Array<GameEvent & { atBatIndex: number }>) {
+        const first = out.find((e) => e.kind === "PITCH" && e.atBatIndex === s.atBatIndex);
+        if (first) w.push(Date.parse(first.providerTs) - Date.parse(s.providerTs));
+      }
+      return w;
+    };
+    const early = await run();
+    const feed = await run(null);
+    // Every pick window is at least as long as the feed's, and the leadoff gets 20 s more.
+    windows(early).forEach((w, i) => expect(w).toBeGreaterThanOrEqual(windows(feed)[i]!));
+    expect(windows(early)[0]! - windows(feed)[0]!).toBe(20_000);
+    // Each start comes 2 s after the previous result, and order is preserved.
+    const starts = early.filter((e) => e.kind === "AT_BAT_START") as Array<GameEvent & { atBatIndex: number }>;
+    for (const s of starts.slice(1)) {
+      const prev = early.find((e) => e.kind === "AT_BAT_RESULT" && e.atBatIndex === s.atBatIndex - 1)!;
+      expect(Date.parse(s.providerTs) - Date.parse(prev.providerTs)).toBeLessThanOrEqual(2000);
+      expect(early.indexOf(s)).toBeGreaterThan(early.indexOf(prev));
+    }
   });
 
   it("simulated outage reports stale then recovers", async () => {

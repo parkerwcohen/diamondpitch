@@ -3,6 +3,7 @@
  *   npm run replay -- --game 776258 --speed 30            replay a finished game as if live
  *   npm run worker -- live --game 823244                  follow a real live game
  *   npm run worker -- schedule --date 2025-09-20          import a day's schedule
+ *   npm run worker -- reconcile [--repair]                nightly check: stats and points caches vs the ledger
  * Options: --from <atBatIndex>  --pregame <seconds>  --run <id>  --outage <atBatIndex>:<seconds>
  */
 import { parseArgs } from "node:util";
@@ -11,6 +12,7 @@ import { makePool } from "./db";
 import { GameEngine } from "./engine";
 import { defaultOddsProvider } from "./odds-v1";
 import { loadFeedCached } from "./feed-cache";
+import { reconcile } from "./reconcile";
 
 async function main() {
   const [cmd = "help", ...rest] = process.argv.slice(2);
@@ -19,6 +21,7 @@ async function main() {
     options: {
       game: { type: "string" }, speed: { type: "string", default: "30" }, from: { type: "string" },
       pregame: { type: "string", default: "10" }, run: { type: "string" }, date: { type: "string" }, outage: { type: "string" },
+      repair: { type: "boolean", default: false },
     },
   });
   const pool = makePool();
@@ -33,6 +36,16 @@ async function main() {
       const games = await fetchSchedule(date);
       for (const g of games) await engine.upsertScheduledGame(g);
       console.log(`imported ${games.length} games for ${date}`);
+      return;
+    }
+    if (cmd === "reconcile") {
+      const r = await reconcile(pool, { repair: values.repair });
+      console.log(`checked ${r.checkedUsers} fans: ${r.statsMismatches.length} stats mismatches, ` +
+        `${r.predictionMismatches.length} prediction/ledger mismatches, ${r.stuckPicks} stuck picks, repaired ${r.repaired}`);
+      for (const m of r.statsMismatches.slice(0, 20)) console.log(`  ${m.userId}: ${m.diffs.join("; ")}`);
+      for (const m of r.predictionMismatches.slice(0, 20)) console.log(`  prediction ${m.predictionId}: cache ${m.awarded} vs ledger ${m.ledger}`);
+      console.log(r.ok ? "OK" : r.repaired ? "REPAIRED (stats only; ledger never changes)" : "MISMATCH");
+      process.exitCode = r.ok || r.repaired ? 0 : 1;
       return;
     }
     if (!values.game) throw new Error("--game <gamePk> is required");
@@ -54,7 +67,7 @@ async function main() {
     } else if (cmd === "live") {
       source = new MlbLiveSource(values.game);
     } else {
-      console.log("commands: replay | live | schedule");
+      console.log("commands: replay | live | schedule | reconcile");
       return;
     }
 

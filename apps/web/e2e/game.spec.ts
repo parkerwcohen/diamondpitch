@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// One replay at a time: stop games left running by earlier tests.
+test.beforeEach(async ({ request }) => { await request.delete("/api/dev/replay"); });
+
 async function startReplay(request: import("@playwright/test").APIRequestContext, speed = 10) {
   const res = await request.post("/api/dev/replay", { data: { gamePk: "776258", speed, pregameSec: 3 } });
   expect(res.ok()).toBeTruthy();

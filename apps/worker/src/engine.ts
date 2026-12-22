@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from "pg";
-import {
+import { type GradedPick,
   gradePrediction, initialAtBat, ledgerEntriesFor, transition,
   type AtBatEffect, type AtBatEvent, type AtBatState, type FinalResult, type Outcome,
 } from "@dp/baseball";
@@ -7,6 +7,7 @@ import type { MarketState } from "@dp/core";
 import { inputsHash, price, type OddsConfig } from "@dp/odds";
 import type { FeedHealthUpdate, GameEvent, PlayerRef, Scoreboard, TeamRef, VenueRef } from "@dp/providers";
 import type { OddsProvider } from "./odds-provider";
+import { applyIncrement, computeFromSource, lockUserStats, writeUserStats, type StatsRow } from "./user-stats";
 
 export interface EngineOptions {
   odds: OddsProvider;
@@ -317,7 +318,7 @@ export class GameEngine {
 
     // Every pick that was locked in (picks voided before lock by a batter change/cancel are excluded).
     const preds = await c.query(
-      `select p.id, p.user_id, p.outcome, p.points_if_correct, p.picked_at, p.status,
+      `select p.id, p.user_id, p.outcome, p.points_if_correct, p.picked_at, p.status, p.graded_at,
               coalesce((select sum(points) from public.point_transactions t where t.prediction_id = p.id), 0)::int as paid
          from public.predictions p
         where p.at_bat_id = $1
@@ -326,6 +327,10 @@ export class GameEngine {
         for update of p`,
       [ab.id],
     );
+
+    // Lock the affected fans' stats rows up front (user_id order) so stats updates serialize.
+    const stats = await lockUserStats(c, preds.rows.map((p) => p.user_id as string));
+    const firstGrades: Array<{ userId: string; pick: GradedPick; pointsDelta: number }> = [];
 
     for (const p of preds.rows) {
       const g = gradePrediction(
@@ -341,9 +346,13 @@ export class GameEngine {
         );
       }
       await c.query(
-        `update public.predictions set status = $2, points_awarded = $3, void_reason = $4 where id = $1`,
+        `update public.predictions set status = $2, points_awarded = $3, void_reason = $4,
+                graded_at = coalesce(graded_at, clock_timestamp()) where id = $1`,
         [p.id, g.status, g.entitled, g.status === "void" && result.kind === "VOID" ? result.reason : null],
       );
+      if (!p.graded_at) {
+        firstGrades.push({ userId: p.user_id, pick: { status: g.status, outcome: p.outcome }, pointsDelta: rows.reduce((a, r) => a + r.points, 0) });
+      }
       if (correction && rows.length) {
         await c.query(
           `insert into public.notifications (user_id, type, title, body, data) values ($1, 'scoring_correction', $2, $3, $4)`,
@@ -352,6 +361,19 @@ export class GameEngine {
             JSON.stringify({ atBatId: ab.id, predictionId: p.id, before: p.paid, after: g.entitled, settlementId })],
         );
       }
+    }
+
+    if (correction) {
+      // A re-grade can change history (accuracy, streaks): rebuild those fans from source.
+      await writeUserStats(c, [...(await computeFromSource(c, [...stats.keys()])).values()]);
+    } else {
+      const updated: StatsRow[] = [];
+      for (const f of firstGrades) {
+        const next = applyIncrement(stats.get(f.userId)!, f.pick, f.pointsDelta);
+        stats.set(f.userId, next);
+        updated.push(next);
+      }
+      await writeUserStats(c, updated);
     }
   }
 

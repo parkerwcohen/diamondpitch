@@ -26,7 +26,8 @@
     "backtest": "tsx scripts/backtest.ts",
     "savant:load": "tsx scripts/load-savant.ts",
     "savant:verify": "tsx scripts/verify-savant.ts",
-    "weather:download": "tsx scripts/download-weather.ts"
+    "weather:download": "tsx scripts/download-weather.ts",
+    "seed:teams": "tsx scripts/seed-teams.ts"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.121.0",

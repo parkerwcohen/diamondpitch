@@ -47,3 +47,12 @@ export async function POST(req: Request) {
   const r = await pool.query(`select id from public.games where provider = 'replay' and provider_game_id = $1`, [source.providerGameId]);
   return Response.json({ gameId: r.rows[0].id, providerGameId: source.providerGameId });
 }
+
+/** DEV ONLY: stop every running replay (tests call this so old games don't pile up and slow new ones). */
+export async function DELETE() {
+  if (process.env.NODE_ENV === "production") return new Response("Not found", { status: 404 });
+  const n = reg.running.size;
+  for (const s of reg.running.values()) s.stop();
+  reg.running.clear();
+  return Response.json({ stopped: n });
+}
