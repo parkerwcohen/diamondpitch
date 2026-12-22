@@ -5,6 +5,8 @@
  *   npm run worker -- schedule --date 2025-09-20          import a day's schedule
  *   npm run worker -- reconcile [--repair]                nightly check: stats, leaderboards and points vs the ledger
  *   npm run worker -- competitions                         freeze daily/weekly/season winners once their games are final
+ *   npm run worker -- push [--watch]                       send queued web push notifications (needs VAPID_* env)
+ *   npm run worker -- vapid-keys                           print a new VAPID key pair for web push
  * Options: --from <atBatIndex>  --pregame <seconds>  --run <id>  --outage <atBatIndex>:<seconds>
  */
 import { parseArgs } from "node:util";
@@ -15,6 +17,8 @@ import { defaultOddsProvider } from "./odds-v1";
 import { loadFeedCached } from "./feed-cache";
 import { reconcile } from "./reconcile";
 import { finalizeCompetitions } from "./competitions";
+import { sendPendingPush, vapidSender } from "./push";
+import webpush from "web-push";
 
 async function main() {
   const [cmd = "help", ...rest] = process.argv.slice(2);
@@ -23,7 +27,7 @@ async function main() {
     options: {
       game: { type: "string" }, speed: { type: "string", default: "30" }, from: { type: "string" },
       pregame: { type: "string", default: "10" }, run: { type: "string" }, date: { type: "string" }, outage: { type: "string" },
-      repair: { type: "boolean", default: false },
+      repair: { type: "boolean", default: false }, watch: { type: "boolean", default: false },
     },
   });
   const pool = makePool();
@@ -38,6 +42,21 @@ async function main() {
       const games = await fetchSchedule(date);
       for (const g of games) await engine.upsertScheduledGame(g);
       console.log(`imported ${games.length} games for ${date}`);
+      return;
+    }
+    if (cmd === "vapid-keys") {
+      const k = webpush.generateVAPIDKeys();
+      console.log(`VAPID_PUBLIC_KEY=${k.publicKey}\nVAPID_PRIVATE_KEY=${k.privateKey}\nVAPID_SUBJECT=mailto:you@example.com\nNEXT_PUBLIC_VAPID_PUBLIC_KEY=${k.publicKey}`);
+      console.log("Keep the private key secret (server env only). Never commit it.");
+      return;
+    }
+    if (cmd === "push") {
+      const send = vapidSender();
+      do {
+        const r = await sendPendingPush(pool, send);
+        if (r.sent + r.gone + r.failed + r.retrying) console.log(`push: ${r.sent} sent, ${r.gone} devices gone, ${r.failed} failed, ${r.retrying} retrying`);
+        if (values.watch) await new Promise((res) => setTimeout(res, 3000));
+      } while (values.watch);
       return;
     }
     if (cmd === "competitions") {
@@ -77,7 +96,7 @@ async function main() {
     } else if (cmd === "live") {
       source = new MlbLiveSource(values.game);
     } else {
-      console.log("commands: replay | live | schedule | reconcile | competitions");
+      console.log("commands: replay | live | schedule | reconcile | competitions | push | vapid-keys");
       return;
     }
 

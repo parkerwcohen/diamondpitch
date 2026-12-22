@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AVATAR_COLORS } from "@/lib/profile";
 import { call, errorText, PERIODS, type Board, type Period } from "@/lib/social";
+import { ActivityFeed } from "./ActivityFeed";
 import { Avatar } from "./Avatar";
 import { LeagueBadge } from "./LeagueBadge";
 import { LeaderboardTable } from "./LeaderboardTable";
@@ -13,7 +14,7 @@ import { compLabel, useSettlementRefresh } from "./Leaderboards";
 interface Member { username: string | null; displayName: string; avatarColor: string; role: "owner" | "admin" | "member"; isSelf: boolean }
 interface League { id: string; name: string; description: string; color: string; inviteCode: string; myRole: Member["role"]; memberLimit: number; members: Member[] }
 interface Comp { id: string; periodType: string; periodStart: string; periodEnd: string; entrants: number; myRank: number | null; winners: Array<{ displayName: string }> | null }
-type Tab = "standings" | "members" | "settings";
+type Tab = "standings" | "activity" | "members" | "settings";
 
 const btn = "min-h-11 rounded-lg border border-line px-3 text-sm font-semibold";
 const field = "min-h-12 w-full rounded-xl border border-line bg-navy-950 px-3 text-base";
@@ -98,7 +99,7 @@ export function LeagueView({ id }: { id: string }) {
       {msg && <p role="status" data-testid="league-message" className="rounded-xl border border-line bg-navy-900 p-3 text-sm">{msg}</p>}
 
       <Segmented label="Section" value={tab} onChange={setTab}
-        options={[["standings", "Standings"], ["members", "Members"], ["settings", "Settings"]]} />
+        options={[["standings", "Standings"], ["activity", "Activity"], ["members", "Members"], ["settings", "Settings"]]} />
 
       {tab === "standings" && (
         <div className="space-y-3">
@@ -120,6 +121,8 @@ export function LeagueView({ id }: { id: string }) {
           )}
         </div>
       )}
+
+      {tab === "activity" && <ActivityFeed scope="league" league={id} empty="Nothing yet. Joins, big calls and streaks from members show up here." />}
 
       {tab === "members" && (
         <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-navy-900" data-testid="members">

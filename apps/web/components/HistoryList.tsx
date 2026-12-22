@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ShareButton } from "./ShareButton";
 import { useCallback, useEffect, useState } from "react";
 import { OUTCOME_LABELS, type Outcome } from "@dp/baseball";
 import { ensureSession, supabase } from "@/lib/supabase";
@@ -78,6 +79,7 @@ export function HistoryList() {
                   <p className="mt-1 text-sm font-extrabold tabular-nums">
                     {r.status === "won" ? `+${r.points_awarded}` : r.status === "open" || r.status === "locked" ? `+${r.points_if_correct}?` : "0"}
                   </p>
+                  {r.status === "won" && <ShareButton kind="call" refId={r.id} label="Share" className="mt-1 min-h-9 px-2 text-xs" />}
                 </div>
               </div>
             </li>

@@ -30,6 +30,21 @@ export const SOCIAL_ERRORS: Record<string, string> = {
   not_member: "You're not in this league.",
   role_invalid: "Pick a role.",
   network: "Couldn't reach the server. Check your connection and try again.",
+  game_over: "That game is over. Start a party for an upcoming or live game.",
+  game_not_found: "We couldn't find that game.",
+  too_many_parties: "You're hosting 5 parties already. End one first.",
+  party_full: "That watch party is full.",
+  party_ended: "This watch party has ended.",
+  removed: "The host removed you from this party.",
+  host_must_end: "You're the host. End the party instead.",
+  chat_off: "The host has turned chat off for now.",
+  muted: "The host muted you for a few minutes.",
+  links_not_allowed: "Links aren't allowed in chat.",
+  too_long: "Keep it under 280 characters.",
+  empty: "Type a message first.",
+  duplicate: "You just said that.",
+  nothing_to_share: "Nothing to share here yet.",
+  emoji_invalid: "Pick one of the reactions.",
 };
 export const errorText = (reason?: string) => SOCIAL_ERRORS[reason ?? ""] ?? "Something went wrong. Please try again.";
 

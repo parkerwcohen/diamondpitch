@@ -3,12 +3,12 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 5 (leaderboards, friends, private leagues, competitions) done. See `PROJECT_LOG.md` and `docs/`.
+**Status:** Phase 6 (watch parties, activity feeds, notifications, share cards) done. See `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 
 ```
-apps/web          Next.js 16 PWA: Games, Live Game Center, Leaderboards, Leagues, Friends, Profile (mobile-first)
+apps/web          Next.js 16 PWA: Games, Live Game Center, Leaderboards, Leagues, Watch parties, Friends, Notifications (mobile-first)
 apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine, nightly reconcile
 packages/core     Sport-agnostic interfaces (for future NFL/NBA modes)
 packages/baseball Settlement mapping, at-bat state machine, grading + ledger math
@@ -75,6 +75,14 @@ npm run worker -- reconcile --repair   # also rebuild mismatched stats/leaderboa
 npm run worker -- competitions         # freeze daily/weekly/season winners once their games are final
 ```
 Exits with an error if anything disagrees, and writes each run to `audit_log`.
+
+## Web push (optional, free)
+
+```bash
+npm run worker -- vapid-keys   # once: prints keys for the worker env and NEXT_PUBLIC_VAPID_PUBLIC_KEY
+npm run worker -- push --watch # keep running next to the game worker: sends queued push notifications
+```
+Without keys the app works normally and says push isn't set up. Never commit the private key.
 
 ## Odds model and backtest
 

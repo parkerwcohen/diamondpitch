@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureSession, supabase } from "@/lib/supabase";
 import { LABELS, type AtBatRow, type GameRow, type Outcome, type PredictionRow, type Snapshot, type SnapshotInputs, type StatLine } from "@/lib/types";
 import { Diamond } from "./Diamond";
+import { PartyButton } from "./PartyButton";
+import { ShareButton } from "./ShareButton";
 import { PickTiles } from "./PickTiles";
 import { TeamBadge } from "./TeamBadge";
 
@@ -152,7 +154,10 @@ export function GameCenter({ gameId }: { gameId: string }) {
 
   return (
     <div className="space-y-3">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-muted">‹ Games</Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm text-muted">‹ Games</Link>
+        {!isFinal && game.status !== "cancelled" && game.status !== "postponed" && <PartyButton gameId={gameId} label={`${game.away.abbreviation} @ ${game.home.abbreviation} watch party`} />}
+      </div>
 
       {/* Scoreboard */}
       <section className="rounded-2xl border border-line bg-navy-900 p-4" aria-label="Scoreboard">
@@ -243,7 +248,18 @@ export function GameCenter({ gameId }: { gameId: string }) {
             <p className="text-sm" data-testid="last-result">{lastDone.result_description ?? lastDone.result_code}</p>
             <ResultChip ab={lastDone} pred={preds.find((p) => p.at_bat_id === lastDone.id)} />
           </div>
+          {(() => {
+            const won = preds.find((p) => p.at_bat_id === lastDone.id && p.status === "won");
+            return won ? <div className="mt-2 flex justify-end"><ShareButton kind="call" refId={won.id} label="Share: CALLED IT." /></div> : null;
+          })()}
         </section>
+      )}
+
+      {isFinal && preds.some((p) => p.status === "won" || p.status === "lost") && (
+        <div className="flex items-center justify-between rounded-2xl border border-line bg-navy-900 p-3">
+          <span className="text-sm">Game over: <span className="font-bold">{points}</span> points</span>
+          <ShareButton kind="game" refId={gameId} label="Share my game" />
+        </div>
       )}
 
       {/* Recent plays */}

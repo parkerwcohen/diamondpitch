@@ -1,4 +1,5 @@
 "use client";
+import { ShareButton } from "./ShareButton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { accuracy, MIN_ACCURACY_SAMPLE, MIN_OUTCOME_SAMPLE, normalizeStats, OUTCOMES, OUTCOME_LABELS, type PickStats } from "@dp/baseball";
@@ -116,6 +117,12 @@ export function ProfileView() {
           <p className="mt-1 text-center text-xs text-muted" data-testid="accuracy-note">
             Not enough data yet: accuracy shows after {MIN_ACCURACY_SAMPLE} graded picks ({Math.max(0, MIN_ACCURACY_SAMPLE - stats.graded)} to go).
           </p>
+        )}
+        {(summary.points.season !== 0 || stats.longestStreak >= 3) && (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {summary.points.season !== 0 && <ShareButton kind="season" label="Share season rank" />}
+            {stats.longestStreak >= 3 && <ShareButton kind="streak" label="Share streak" />}
+          </div>
         )}
       </section>
 

@@ -9,6 +9,7 @@ import type { FeedHealthUpdate, GameEvent, PlayerRef, Scoreboard, TeamRef, Venue
 import type { OddsProvider } from "./odds-provider";
 import { applyIncrement, computeFromSource, lockUserStats, writeUserStats, type StatsRow } from "./user-stats";
 import { applyLeaderboardDeltas, rebuildLeaderboard } from "./leaderboards";
+import { afterGameFinal, afterGameLive, afterSettlement, type WinEvent } from "./social";
 
 export interface EngineOptions {
   odds: OddsProvider;
@@ -174,6 +175,7 @@ export class GameEngine {
     } else if (status === "live") {
       await c.query(`update public.games set feed_state = 'ok', paused_reason = null where id = $1 and paused_reason in ('suspended','delayed')`, [gameId]);
     }
+    if (status === "live") await afterGameLive(c, gameId);
     if (!TERMINAL_GAME.has(status)) return [];
     // Game over (or never happening): close every at-bat that can't finish.
     const open = await c.query(`select * from public.at_bats where game_id = $1 and state in ('UPCOMING','OPEN','LOCKED') order by at_bat_index for update`, [gameId]);
@@ -181,6 +183,7 @@ export class GameEngine {
     for (const row of open.rows as AtBatRow[]) {
       effects.push(...(await this.apply(c, row, { type: "CANCEL", reason: status === "final" ? "game_ended" : status })));
     }
+    if (status === "final") await afterGameFinal(c, gameId);
     return effects;
   }
 
@@ -376,12 +379,18 @@ export class GameEngine {
         correct: f.pick.status === "won" ? 1 : 0,
       })));
       const updated: StatsRow[] = [];
+      const wins: WinEvent[] = [];
       for (const f of firstGrades) {
-        const next = applyIncrement(stats.get(f.userId)!, f.pick, f.pointsDelta);
+        const before = stats.get(f.userId)!;
+        const next = applyIncrement(before, f.pick, f.pointsDelta);
         stats.set(f.userId, next);
         updated.push(next);
+        if (f.pick.status === "won") {
+          wins.push({ userId: f.userId, outcome: f.pick.outcome, points: f.pointsDelta, streakBefore: before.currentStreak, streakAfter: next.currentStreak });
+        }
       }
       await writeUserStats(c, updated);
+      await afterSettlement(c, ab.id, gameDate, wins, firstGrades.map((f) => ({ userId: f.userId, points: f.pointsDelta })));
     }
   }
 

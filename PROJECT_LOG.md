@@ -37,11 +37,17 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-23: League logos are color badges with initials (no image uploads to moderate). Invite codes are 8 characters without look-alike letters; join attempts are rate-limited so codes can't be guessed.
 - 2026-12-23: Competitions freeze only when the period is over and every game in it is final and settled. Titles only, no prizes.
 
+- 2026-12-23: Watch parties reveal picks only at the first pitch (who has picked is visible before that). A "Last at-bat" card shows the result and who called it, because the next at-bat opens seconds after a result.
+- 2026-12-23: Chat filter: slurs refused (with look-alike spellings), swearing masked, links refused, whole-word matching so real names pass. 8 messages per 20 seconds.
+- 2026-12-23: Every notification passes through the fan's per-type preferences in the database, so no code path can skip them. Push goes through an outbox the worker drains; devices that are gone are forgotten.
+- 2026-12-23: Share cards are frozen snapshots created by a checked function, readable by link only. No logos or photos.
+- 2026-12-23: Email notifications deferred: they need an email service account (ask before spending).
+
 ## Status
-Phase 5 (leaderboards, friends, private leagues, competitions) done and tested: see `docs/PHASE5_REPORT.md`. Phase 4: `docs/PHASE4_REPORT.md`.
+Phase 6 (watch parties, activity feeds, reactions, notifications, share cards) done and tested: see `docs/PHASE6_REPORT.md`. Earlier: `docs/PHASE5_REPORT.md`, `docs/PHASE4_REPORT.md`.
 
 ## Known issues to check before launch
 - Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
-Phase 6: social (watch parties, activity feeds, reactions, notifications, share cards).
+Phase 7: retention (achievements, daily challenges, game recaps, animations with an off switch).

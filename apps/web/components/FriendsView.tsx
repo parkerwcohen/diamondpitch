@@ -1,4 +1,5 @@
 "use client";
+import { ActivityFeed } from "./ActivityFeed";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { call, errorText } from "@/lib/social";
@@ -134,6 +135,10 @@ export function FriendsView() {
           </ul>
         </details>
       )}
+      <section aria-label="Friends activity" className="space-y-2">
+        <h2 className="text-sm font-semibold">Activity</h2>
+        <ActivityFeed scope="friends" empty="Big calls, streaks and wins from you and your friends show up here." />
+      </section>
     </div>
   );
 }

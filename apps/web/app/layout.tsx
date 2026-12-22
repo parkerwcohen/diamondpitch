@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export const metadata: Metadata = {
   title: "Diamond Pitch",
@@ -17,12 +18,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="min-h-dvh bg-ink font-sans text-white antialiased">
         <header className="sticky top-0 z-20 border-b border-line/60 bg-ink/90 backdrop-blur">
-          <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
+          <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-1.5">
             <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight">
               <span aria-hidden className="inline-block h-4 w-4 rotate-45 rounded-[3px] bg-white" />
               Diamond Pitch
             </Link>
-            <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-muted">Free to play · No real money</span>
+            <div className="flex items-center gap-1">
+              <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-muted">Free · No real money</span>
+              <NotificationBell />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-xl px-4 pb-28 pt-4">{children}</main>

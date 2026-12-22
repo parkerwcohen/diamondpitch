@@ -4,10 +4,13 @@ export const metadata = { title: "More · Diamond Pitch" };
 
 const LINKS: Array<[string, string, string]> = [
   ["/profile", "◉", "My profile"],
-  ["/friends", "👥", "Friends"],
+  ["/friends", "👥", "Friends & activity"],
+  ["/parties", "📺", "Watch parties"],
+  ["/notifications", "🔔", "Notifications"],
+  ["/settings/notifications", "⚙", "Notification settings"],
   ["/history", "☰", "Pick history"],
   ["/", "▦", "Schedule"],
-  ["/account", "⚙", "Account & sign in"],
+  ["/account", "👤", "Account & sign in"],
 ];
 
 export default function MorePage() {
