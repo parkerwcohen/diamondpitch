@@ -310,3 +310,117 @@ begin
     'periodStart', v_start, 'periodEnd', public.period_end(p_period, v_start),
     'rows', v_rows, 'me', v_me, 'total', v_total);
 end $$;
+
+
+-- ───────── Game recaps at scale ─────────
+-- The 10,000-fan load test spent minutes ending one game: each fan's friends list checked every other fan
+-- (N² friendship lookups), and each fan scanned the whole awards list (thousands of ties on HR Hunter).
+-- Both are now single joins. Same output.
+create or replace function public.build_game_recaps(p_game uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_awards jsonb;
+begin
+  create temporary table if not exists _recap_players (user_id uuid primary key, points int, correct int, missed int, voids int, graded int,
+    hr int, streak int, rnk int, mid_rnk int, best jsonb, worst jsonb, perfect jsonb, first100 int) on commit drop;
+  truncate _recap_players;
+
+  insert into _recap_players (user_id, points, correct, missed, voids, graded, hr)
+  select pr.user_id,
+         coalesce((select sum(t.points) from public.point_transactions t where t.user_id = pr.user_id and t.game_id = p_game), 0),
+         count(*) filter (where pr.status = 'won'), count(*) filter (where pr.status = 'lost'), count(*) filter (where pr.status = 'void'),
+         count(*) filter (where pr.status in ('won','lost')), count(*) filter (where pr.status = 'won' and pr.outcome = 'HOME_RUN')
+    from public.predictions pr
+   where pr.game_id = p_game and pr.graded_at is not null and not (pr.status = 'void' and pr.void_reason in ('batter_changed','cancelled'))
+   group by pr.user_id;
+
+  -- Longest in-game streak (voids don't break it).
+  update _recap_players r set streak = coalesce(s.best, 0) from (
+    select user_id, max(n) best from (
+      select user_id, count(*) n from (
+        select pr.user_id, pr.status,
+               row_number() over (partition by pr.user_id order by ab.at_bat_index)
+             - row_number() over (partition by pr.user_id, pr.status order by ab.at_bat_index) grp
+          from public.predictions pr join public.at_bats ab on ab.id = pr.at_bat_id
+         where pr.game_id = p_game and pr.status in ('won','lost')) x
+      where status = 'won' group by user_id, grp) y group by user_id) s
+   where s.user_id = r.user_id;
+  update _recap_players set streak = coalesce(streak, 0);
+
+  -- Final rank, and rank after 5 innings (for the comeback award).
+  update _recap_players r set rnk = x.rnk from (select user_id, rank() over (order by points desc)::int rnk from _recap_players) x where x.user_id = r.user_id;
+  update _recap_players r set mid_rnk = x.rnk from (
+    select p.user_id, rank() over (order by coalesce(m.pts, 0) desc)::int rnk from _recap_players p
+      left join (select t.user_id, sum(t.points) pts from public.point_transactions t
+                   join public.predictions pr on pr.id = t.prediction_id join public.at_bats ab on ab.id = pr.at_bat_id
+                  where t.game_id = p_game and ab.inning <= 5 group by t.user_id) m on m.user_id = p.user_id) x
+   where x.user_id = r.user_id;
+
+  -- Best pick (biggest payout) and worst miss (the likeliest-looking call that missed).
+  update _recap_players r set best = (
+    select jsonb_build_object('outcome', pr.outcome, 'points', pr.points_awarded, 'batter', pl.full_name, 'inning', ab.inning, 'half', ab.half)
+      from public.predictions pr join public.at_bats ab on ab.id = pr.at_bat_id left join public.players pl on pl.id = ab.batter_id
+     where pr.game_id = p_game and pr.user_id = r.user_id and pr.status = 'won' order by pr.points_awarded desc, ab.at_bat_index limit 1),
+   worst = (
+    select jsonb_build_object('outcome', pr.outcome, 'actual', ab.outcome, 'pointsIfCorrect', pr.points_if_correct, 'batter', pl.full_name, 'inning', ab.inning, 'half', ab.half)
+      from public.predictions pr join public.at_bats ab on ab.id = pr.at_bat_id left join public.players pl on pl.id = ab.batter_id
+     where pr.game_id = p_game and pr.user_id = r.user_id and pr.status = 'lost' order by pr.points_if_correct, ab.at_bat_index limit 1);
+
+  -- Perfect inning: every settled at-bat of a half-inning called right, at least 3.
+  update _recap_players r set perfect = (
+    select jsonb_build_object('inning', h.inning, 'half', h.half, 'atBats', h.n)
+      from (select ab.inning, ab.half, count(*) n,
+                   count(*) filter (where exists (select 1 from public.predictions pr where pr.at_bat_id = ab.id and pr.user_id = r.user_id and pr.status = 'won')) won
+              from public.at_bats ab where ab.game_id = p_game and ab.state = 'SETTLED' group by ab.inning, ab.half) h
+     where h.n >= 3 and h.won = h.n order by h.inning, h.half desc limit 1);
+
+  -- First to 100 points in this game: the at-bat where each fan crossed 100 (same at-bat = a tie).
+  update _recap_players r set first100 = x.ab from (
+    select user_id, min(ab) ab from (
+      select t.user_id, ab.at_bat_index ab, sum(t.points) over (partition by t.user_id order by t.id) run
+        from public.point_transactions t join public.predictions pr on pr.id = t.prediction_id join public.at_bats ab on ab.id = pr.at_bat_id
+       where t.game_id = p_game) c
+     where run >= 100 group by user_id) x
+   where x.user_id = r.user_id;
+
+  -- Awards (ties share). Each needs something real: points, 5+ graded picks, a 3+ streak, a 2-place climb with 3+ players.
+  with a as (
+    select user_id, 'game_champion' award from _recap_players where rnk = 1 and points > 0
+    union all
+    select user_id, 'highest_accuracy' from _recap_players where graded >= 5
+      and correct::numeric / graded = (select max(correct::numeric / graded) from _recap_players where graded >= 5) and correct > 0
+    union all
+    select user_id, 'hr_hunter' from _recap_players where hr >= 1 and hr = (select max(hr) from _recap_players)
+    union all
+    select user_id, 'longest_streak' from _recap_players where streak >= 3 and streak = (select max(streak) from _recap_players)
+    union all
+    select user_id, 'biggest_comeback' from _recap_players where (select count(*) from _recap_players) >= 3 and mid_rnk - rnk >= 2
+      and mid_rnk - rnk = (select max(mid_rnk - rnk) from _recap_players)
+    union all
+    select user_id, 'first_to_100' from _recap_players where first100 = (select min(first100) from _recap_players)
+    union all
+    select user_id, 'perfect_inning' from _recap_players where perfect is not null
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('userId', user_id, 'award', award)), '[]'::jsonb) into v_awards from a;
+
+  insert into public.game_recaps (user_id, game_id, data)
+  select r.user_id, p_game, jsonb_build_object(
+      'points', r.points, 'correct', r.correct, 'missed', r.missed, 'voids', r.voids,
+      'accuracy', case when r.graded > 0 then round(100.0 * r.correct / r.graded) end,
+      'longestStreak', r.streak, 'rank', r.rnk, 'players', (select count(*) from _recap_players),
+      'best', r.best, 'worst', r.worst, 'perfectInning', r.perfect,
+      'awards', coalesce(aw.list, '[]'::jsonb),
+      'friends', coalesce(fr.list, '[]'::jsonb),
+      'game', (select jsonb_build_object('away', ta.abbreviation, 'home', th.abbreviation, 'awayScore', g.away_score, 'homeScore', g.home_score, 'date', g.official_date)
+                 from public.games g join public.teams ta on ta.id = g.away_team_id join public.teams th on th.id = g.home_team_id where g.id = p_game))
+    from _recap_players r
+    left join (select (e->>'userId')::uuid as user_id, jsonb_agg(e->>'award') as list
+                 from jsonb_array_elements(v_awards) e group by 1) aw on aw.user_id = r.user_id
+    left join (select x.me, jsonb_agg(jsonb_build_object('displayName', p.display_name, 'username', p.username, 'avatarColor', p.avatar_color, 'points', o.points) order by o.points desc) as list
+                 from (select f.user_a as me, f.user_b as friend from public.friendships f union all select f.user_b, f.user_a from public.friendships f) x
+                 join _recap_players me on me.user_id = x.me
+                 join _recap_players o on o.user_id = x.friend
+                 join public.profiles p on p.id = o.user_id and p.deleted_at is null
+                group by x.me) fr on fr.me = r.user_id
+  on conflict (user_id, game_id) do update set data = excluded.data, updated_at = now();
+  return v_awards;
+end $$;

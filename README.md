@@ -3,7 +3,7 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 7 (achievements, daily challenges, game recaps, stats and charts, animations) done. See `PROJECT_LOG.md` and `docs/`.
+**Status:** Phase 8 (admin tools, security review, load test, deploy prep) done. Not deployed yet: see `docs/DEPLOY.md`. History in `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 
@@ -66,6 +66,28 @@ npm run replay -- --game 776258 --speed 10
 Options: `--from <atBatIndex>`, `--pregame <seconds>`, `--outage <atBatIndex>:<seconds>` (simulates a feed outage, so predictions pause).
 
 Behind a corporate/cloud proxy, prefix Node commands with `NODE_USE_ENV_PROXY=1`.
+
+## Run the worker in production mode
+
+```bash
+npm run worker -- serve      # follows every game starting within 45 min: feed, grading, push, admin voids, competitions
+```
+
+## Admin
+
+```bash
+npm run worker -- grant-admin --user <username> --role admin   # first admin (afterwards, admins grant roles in the app)
+```
+The console is at `/admin` (staff only): reports, chat moderation, username resets, suspensions, pausing games and
+voiding at-bats. Every action is audit-logged. Details: `docs/SECURITY_REVIEW.md`.
+
+## Load test (local only)
+
+```bash
+npm run loadtest -- --users 10000 --concurrency 250 --realtime 1000
+```
+Creates test fans in the local database, runs pick storms, settlements, leaderboard reads, live-update delivery and a
+game ending, then checks the ledger. Refuses to run against anything but localhost.
 
 ## Nightly jobs
 

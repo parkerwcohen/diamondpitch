@@ -52,11 +52,23 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-24: Animations: a setting with Match phone / On / Off, stored on the device and applied before the page draws. Off removes all animation; the home run burst is pointer-events: none, so it never blocks a tap.
 - 2026-12-24: Existing local accounts weren't backfilled with badges (there are no production users yet).
 
+- 2026-12-24: Admin tools: two roles (admin, moderator). Only admins pause games, void at-bats or change roles; nobody can change their own role. The first admin is granted from the server.
+- 2026-12-24: Voiding an at-bat is queued and carried out by the worker under the game lock, so points reverse through the ledger exactly like a scoring correction. Every admin action goes to the audit log with a reason.
+- 2026-12-24: Suspension bans the account in Supabase Auth from a server route (the database can't ban by itself).
+- 2026-12-24: Security fixes: profiles readable only by their owner, trigger functions no longer callable, rate limits on analytics and blocking. Tests now fail if any table lacks RLS, any fan write grant appears, or a new function is callable that shouldn't be.
+- 2026-12-24: Live updates moved from table change feeds to private Broadcast channels (database decides who can listen). Change feeds check every change against every viewer, which doesn't hold at 10,000.
+- 2026-12-24: Settlement writes all picks in two bulk statements; badges and challenges run just after, in the background, so a 10,000-pick at-bat holds the game for about 2 seconds instead of 27.
+- 2026-12-24: Global leaderboards store ranks, refreshed at most every 3 seconds after a settlement, instead of ranking everyone on every view. If stored ranks are over 30 seconds stale, the board falls back to live ranking.
+- 2026-12-24: Game recaps rebuilt as joins: ending a 2,000-fan game went from 45 seconds to 0.4.
+- 2026-12-24: The worker needs an always-on host (not Vercel). `npm run worker -- serve` follows the day's games by itself.
+
 ## Status
-Phase 7 (achievements, daily challenges, game recaps, stats and charts, animations with an off switch) done and tested: see `docs/PHASE7_REPORT.md`. Earlier: `docs/PHASE6_REPORT.md`, `docs/PHASE5_REPORT.md`, `docs/PHASE4_REPORT.md`.
+Phase 8 (admin tools, security review, 10,000-fan load test, deploy prep) done and tested: see `docs/PHASE8_REPORT.md`, `docs/SECURITY_REVIEW.md` and `docs/DEPLOY.md`. Nothing is deployed. Earlier phases: `docs/PHASE7_REPORT.md` and before.
 
 ## Known issues to check before launch
+- Data licensing: the free MLB feeds are not licensed for commercial use (blocks a commercial launch).
+- Realtime above ~2,000 live viewers on one game goes past Supabase Pro's 2,500 messages/second; see `docs/DEPLOY.md`.
 - Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
-Phase 8: production (admin tools, security review, load test for 10,000 users, deploy). Deploying needs your go-ahead.
+Deploy (needs your go-ahead and accounts: Supabase, Vercel, a worker host), or Phase 9: architecture for future sports.

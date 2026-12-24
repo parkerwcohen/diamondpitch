@@ -26,7 +26,14 @@ export function listen(topic: string, events: Record<string, Handler>): () => vo
       ch.on("broadcast", { event: "*" }, (msg) => {
         for (const h of entry.handlers.get(msg.event) ?? []) h((msg.payload ?? {}) as Record<string, unknown>);
       });
-      ch.subscribe();
+      // After a dropped connection comes back, updates sent meanwhile were missed: refresh every listener once
+      // (spread out, since a server hiccup reconnects thousands of phones together).
+      let joined = false;
+      ch.subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        if (joined) for (const hs of entry.handlers.values()) for (const h of hs) jitter(() => h({ resync: true }), 3000);
+        joined = true;
+      });
       entry.channel = ch;
     }).catch(() => {});
   }
