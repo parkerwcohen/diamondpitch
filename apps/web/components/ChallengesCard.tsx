@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Challenge } from "@/lib/retention";
 import { call } from "@/lib/social";
-import { supabase } from "@/lib/supabase";
+import { listen } from "@/lib/realtime";
 
 /** Today's three challenges with progress; refreshes when a pick settles. */
 export function ChallengesCard() {
@@ -10,13 +10,9 @@ export function ChallengesCard() {
   const load = useCallback(() => call<{ challenges: Challenge[]; perfectDays: number }>("get_my_challenges").then((r) => r.ok && setData(r)), []);
   useEffect(() => {
     load();
-    const sb = supabase();
-    const ch = sb.channel(`chal-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "at_bats" }, (p) => {
-        const s = (p.new as { state?: string }).state;
-        if (s === "SETTLED" || s === "VOIDED") setTimeout(load, 1500);
-      }).subscribe();
-    return () => { sb.removeChannel(ch); };
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const stop = listen("scores", { settled: () => { clearTimeout(t); t = setTimeout(load, 1500 + Math.random() * 1500); } });
+    return () => { clearTimeout(t); stop(); };
   }, [load]);
   if (!data?.challenges?.length) return null;
   const done = data.challenges.filter((c) => c.done).length;

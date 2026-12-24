@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { jitter, listen } from "@/lib/realtime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureSession, supabase } from "@/lib/supabase";
 import { LABELS, type AtBatRow, type GameRow, type Outcome, type PredictionRow, type Snapshot, type SnapshotInputs, type StatLine } from "@/lib/types";
@@ -106,20 +107,19 @@ export function GameCenter({ gameId }: { gameId: string }) {
     return () => { alive = false; };
   }, [sb, load]);
 
-  // Realtime updates (debounced), plus a slow poll as a safety net.
+  // Live updates for this game (Broadcast). A new at-bat state reloads everything, including my picks and
+  // points, so settlements show up too. Refetches are spread over ~1 s (thousands of phones watch one game);
+  // a slow poll while the screen is visible is the safety net.
   useEffect(() => {
     if (!userId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const bump = () => { clearTimeout(timer); timer = setTimeout(load, 120); };
-    const ch = sb.channel(`game-${gameId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "games", filter: `id=eq.${gameId}` }, bump)
-      .on("postgres_changes", { event: "*", schema: "public", table: "at_bats", filter: `game_id=eq.${gameId}` }, bump)
-      .on("postgres_changes", { event: "*", schema: "public", table: "predictions", filter: `user_id=eq.${userId}` }, bump)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "point_transactions", filter: `user_id=eq.${userId}` }, bump)
-      .subscribe();
-    const poll = setInterval(load, 5000);
-    return () => { clearTimeout(timer); clearInterval(poll); sb.removeChannel(ch); };
-  }, [sb, gameId, userId, load]);
+    const bump = () => { clearTimeout(timer); timer = jitter(load, 1000); };
+    const stop = listen(`game:${gameId}`, { game: bump, at_bat: bump });
+    const poll = setInterval(() => { if (document.visibilityState === "visible") load(); }, 30_000);
+    const onFocus = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onFocus);
+    return () => { clearTimeout(timer); clearInterval(poll); stop(); document.removeEventListener("visibilitychange", onFocus); };
+  }, [gameId, userId, load]);
 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => { setToast(null); setCelebrate(null); setHomer(false); }, 2600); return () => clearTimeout(t); }, [toast]);

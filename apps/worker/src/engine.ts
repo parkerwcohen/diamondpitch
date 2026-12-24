@@ -16,6 +16,11 @@ export interface EngineOptions {
   /** Picks changed up to this long after the provider's first-pitch time still count (clock skew). */
   lateGraceMs?: number;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
+  /**
+   * Badges and challenges are queued by settlement and processed right after commit. In production the
+   * worker does this in the background so the next feed event isn't delayed; tests wait for it.
+   */
+  backgroundRetention?: boolean;
 }
 
 export interface HandleResult {
@@ -36,6 +41,7 @@ interface AtBatRow {
   pending_void_reason: string | null;
   on_hold: boolean;
   version: number;
+  admin_voided?: boolean;
 }
 
 const providerOf = (pid: string) => (pid.startsWith("replay-") ? "replay" : "mlb");
@@ -55,6 +61,53 @@ export class GameEngine {
 
   private log(msg: string, extra?: Record<string, unknown>) {
     this.opts.log?.(msg, extra);
+  }
+
+  private retentionPending = false;
+  private draining: Promise<number> | null = null;
+
+  /** Process queued badge/challenge checks (fans whose picks were graded or whose game ended). */
+  async drainRetention(): Promise<number> {
+    let total = 0;
+    for (;;) {
+      const n = (await this.pool.query(`select public.process_retention_queue(500) as n`)).rows[0].n as number;
+      total += n;
+      if (n < 500) return total;
+    }
+  }
+
+  private rankDates = new Set<string>();
+  private lastRankRefresh = 0;
+
+  /** Re-rank the global boards (day/week/month/season) for game dates whose points changed. */
+  async refreshRanks(): Promise<void> {
+    const dates = [...this.rankDates];
+    this.rankDates.clear();
+    for (const d of dates) await this.pool.query(`select public.refresh_leaderboard_ranks_for($1::date)`, [d]);
+    this.lastRankRefresh = Date.now();
+  }
+
+  private async afterCommit(): Promise<void> {
+    if (this.rankDates.size && !this.opts.backgroundRetention) await this.refreshRanks();
+    if (!this.retentionPending && !this.rankDates.size) return;
+    this.retentionPending = false;
+    if (!this.opts.backgroundRetention) { await this.drainRetention(); return; }
+    if (this.draining) { this.retentionPending = true; return; } // the running drain loops again below
+    this.draining = (async () => {
+      let n = 0;
+      do {
+        this.retentionPending = false;
+        // Ranks first (fans reload the board ~2 s after a settlement), at most every 3 s across games.
+        if (this.rankDates.size) {
+          const wait = 3000 - (Date.now() - this.lastRankRefresh);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          await this.refreshRanks();
+        }
+        n += await this.drainRetention();
+      } while (this.retentionPending || this.rankDates.size);
+      return n;
+    })().catch((err) => { this.log("retention queue failed (retried by the next pass)", { error: String(err) }); return 0; })
+      .finally(() => { this.draining = null; });
   }
 
   async handle(e: GameEvent): Promise<HandleResult> {
@@ -91,7 +144,52 @@ export class GameEngine {
         [gameId],
       );
       await c.query("commit");
+      await this.afterCommit();
       return { duplicate: false, effects };
+    } catch (err) {
+      await c.query("rollback").catch(() => {});
+      throw err;
+    } finally {
+      c.release();
+    }
+  }
+
+  /**
+   * Admin void (requested in the admin screen, carried out here because only this code writes points).
+   * Open picks are voided; locked picks are voided with no points; already-settled picks are reversed
+   * through the ledger like a scoring correction. Afterwards the feed can't change this at-bat.
+   */
+  async adminVoidAtBat(atBatId: string, reason: string, actor: string): Promise<{ ok: boolean; reason?: string; reversed?: number }> {
+    const c = await this.pool.connect();
+    try {
+      await c.query("begin");
+      const g = await c.query(`select game_id from public.at_bats where id = $1`, [atBatId]);
+      if (!g.rowCount) { await c.query("rollback"); return { ok: false, reason: "not_found" }; }
+      await c.query("select pg_advisory_xact_lock(hashtext($1))", [g.rows[0].game_id]);
+      const row = (await c.query(`select * from public.at_bats where id = $1 for update`, [atBatId])).rows[0] as AtBatRow;
+      if (row.admin_voided) { await c.query("rollback"); return { ok: false, reason: "already_voided" }; }
+      if (row.state === "UPCOMING" || row.state === "CANCELLED") { await c.query("rollback"); return { ok: false, reason: "nothing_to_void" }; }
+
+      const wasGraded = row.state === "SETTLED" || row.state === "VOIDED";
+      const version = row.version + 1;
+      const before = (await c.query(`select coalesce(sum(points), 0)::int s from public.point_transactions t join public.predictions p on p.id = t.prediction_id where p.at_bat_id = $1`, [atBatId])).rows[0].s as number;
+      await c.query(`update public.predictions set status = 'void', void_reason = 'admin' where at_bat_id = $1 and status = 'open'`, [atBatId]);
+      // Locked picks become "graded" as void (no points); settle() picks up every non-open pick.
+      await c.query(
+        `update public.at_bats set state = 'VOIDED', outcome = null, version = $2, void_reason = 'admin', admin_voided = true, on_hold = false,
+                pending_void_reason = null, settled_at = coalesce(settled_at, now()) where id = $1`,
+        [atBatId, version],
+      );
+      const correction: AtBatEffect | undefined = wasGraded ? { type: "CORRECTION", fromCode: row.result_code, toCode: "admin_void", version } : undefined;
+      await this.settle(c, { ...row, state: "VOIDED", outcome: null, version, admin_voided: true }, version, { kind: "VOID", reason: "admin" }, null, "admin", correction, reason);
+      await c.query(
+        `insert into public.audit_log (actor, action, entity, entity_id, details) values ($1, 'admin_void', 'at_bat', $2, $3)`,
+        [actor, atBatId, JSON.stringify({ reason, fromState: row.state, fromOutcome: row.outcome, pointsBefore: before })],
+      );
+      await c.query("commit");
+      await this.afterCommit();
+      this.log("admin void", { atBatId, reason, pointsReversed: before });
+      return { ok: true, reversed: before };
     } catch (err) {
       await c.query("rollback").catch(() => {});
       throw err;
@@ -183,7 +281,7 @@ export class GameEngine {
     for (const row of open.rows as AtBatRow[]) {
       effects.push(...(await this.apply(c, row, { type: "CANCEL", reason: status === "final" ? "game_ended" : status })));
     }
-    if (status === "final") await afterGameFinal(c, gameId);
+    if (status === "final") { await afterGameFinal(c, gameId); this.retentionPending = true; }
     return effects;
   }
 
@@ -217,6 +315,8 @@ export class GameEngine {
   }
 
   private async apply(c: PoolClient, row: AtBatRow, ev: AtBatEvent): Promise<AtBatEffect[]> {
+    // An admin voided this at-bat: the feed can no longer change it (or its points).
+    if (row.admin_voided) return [{ type: "IGNORED", reason: "admin_voided" }];
     const before = this.toState(row);
     const { next, effects } = transition(before, ev);
 
@@ -306,6 +406,7 @@ export class GameEngine {
   private async settle(
     c: PoolClient, ab: AtBatRow, version: number, result: FinalResult,
     resultCode: string | null, reason: string | null, correction: AtBatEffect | undefined,
+    adminNote?: string,
   ): Promise<void> {
     const kind = correction ? "correction" : result.kind === "OUTCOME" ? "settle" : "void";
     const s = await c.query(
@@ -336,24 +437,18 @@ export class GameEngine {
     const stats = await lockUserStats(c, preds.rows.map((p) => p.user_id as string));
     const firstGrades: Array<{ userId: string; pick: GradedPick; pointsDelta: number }> = [];
 
+    // Grade in memory, then write the ledger and the picks in two set-based statements (thousands of fans per at-bat).
+    const ledger = { user: [] as string[], pred: [] as string[], kind: [] as string[], points: [] as number[] };
+    const upd = { id: [] as string[], status: [] as string[], points: [] as number[], reason: [] as Array<string | null> };
     for (const p of preds.rows) {
       const g = gradePrediction(
         { id: p.id, outcome: p.outcome, pointsIfCorrect: p.points_if_correct, updatedAt: new Date(p.picked_at).toISOString() },
         result, lockTs, this.lateGraceMs,
       );
       const rows = ledgerEntriesFor(p.id, p.paid, g.entitled, Boolean(correction));
-      for (const r of rows) {
-        await c.query(
-          `insert into public.point_transactions (user_id, prediction_id, settlement_id, game_id, kind, points)
-           values ($1,$2,$3,$4,$5,$6) on conflict (prediction_id, settlement_id, kind) do nothing`,
-          [p.user_id, p.id, settlementId, ab.game_id, r.kind, r.points],
-        );
-      }
-      await c.query(
-        `update public.predictions set status = $2, points_awarded = $3, void_reason = $4,
-                graded_at = coalesce(graded_at, clock_timestamp()) where id = $1`,
-        [p.id, g.status, g.entitled, g.status === "void" && result.kind === "VOID" ? result.reason : null],
-      );
+      for (const r of rows) { ledger.user.push(p.user_id); ledger.pred.push(p.id); ledger.kind.push(r.kind); ledger.points.push(r.points); }
+      upd.id.push(p.id); upd.status.push(g.status); upd.points.push(g.entitled);
+      upd.reason.push(g.status === "void" && result.kind === "VOID" ? result.reason : null);
       if (!p.graded_at) {
         firstGrades.push({ userId: p.user_id, pick: { status: g.status, outcome: p.outcome }, pointsDelta: rows.reduce((a, r) => a + r.points, 0) });
       }
@@ -361,13 +456,33 @@ export class GameEngine {
         await c.query(
           `insert into public.notifications (user_id, type, title, body, data) values ($1, 'scoring_correction', $2, $3, $4)`,
           [p.user_id, "Scoring change",
-            `An official scoring change re-graded one of your picks: ${p.paid} → ${g.entitled} points.`,
+            adminNote
+              ? `An at-bat was voided by Diamond Pitch (${adminNote}). Your pick there: ${p.paid} → ${g.entitled} points.`
+              : `An official scoring change re-graded one of your picks: ${p.paid} → ${g.entitled} points.`,
             JSON.stringify({ atBatId: ab.id, predictionId: p.id, before: p.paid, after: g.entitled, settlementId })],
         );
       }
     }
 
+    if (ledger.pred.length) {
+      await c.query(
+        `insert into public.point_transactions (user_id, prediction_id, settlement_id, game_id, kind, points)
+         select u, p, $5, $6, k::public.ledger_kind, pts from unnest($1::uuid[], $2::uuid[], $3::text[], $4::int[]) as v(u, p, k, pts)
+         on conflict (prediction_id, settlement_id, kind) do nothing`,
+        [ledger.user, ledger.pred, ledger.kind, ledger.points, settlementId, ab.game_id],
+      );
+    }
+    if (upd.id.length) {
+      await c.query(
+        `update public.predictions p set status = v.st::public.prediction_status, points_awarded = v.pts, void_reason = v.vr,
+                graded_at = coalesce(p.graded_at, clock_timestamp())
+           from unnest($1::uuid[], $2::text[], $3::int[], $4::text[]) as v(id, st, pts, vr) where p.id = v.id`,
+        [upd.id, upd.status, upd.points, upd.reason],
+      );
+    }
+
     const gameDate = (await c.query(`select official_date::text as d from public.games where id = $1`, [ab.game_id])).rows[0].d as string;
+    this.rankDates.add(gameDate);
     if (correction) {
       // A re-grade can change history (accuracy, streaks, standings): rebuild those fans from source.
       await writeUserStats(c, [...(await computeFromSource(c, [...stats.keys()])).values()]);
@@ -392,6 +507,7 @@ export class GameEngine {
       }
       await writeUserStats(c, updated);
       await afterSettlement(c, ab.id, gameDate, wins, firstGrades.map((f) => ({ userId: f.userId, points: f.pointsDelta })));
+      this.retentionPending = true;
     }
   }
 

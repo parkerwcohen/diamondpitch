@@ -16,10 +16,13 @@ export async function finalizeCompetitions(pool: Pool, opts: { today?: string } 
     `select distinct e.period_type, e.period_start::text as period_start, public.period_end(e.period_type, e.period_start)::text as period_end
        from public.leaderboard_entries e
       where e.period_type in ('day','week','month','season') and public.period_end(e.period_type, e.period_start) < $1::date
+        and (e.graded > 0 or e.points <> 0)
         and (not exists (select 1 from public.competitions c where c.scope = 'global' and c.period_type = e.period_type and c.period_start = e.period_start)
-             or exists (select 1 from public.leagues l where l.deleted_at is null
-                          and not exists (select 1 from public.competitions c where c.scope = 'league' and c.league_id = l.id
-                                            and c.period_type = e.period_type and c.period_start = e.period_start)))
+             -- a league this fan belongs to has no result for the period yet (leagues nobody played in are skipped)
+             or exists (select 1 from public.league_members m join public.leagues l on l.id = m.league_id and l.deleted_at is null
+                         where m.user_id = e.user_id
+                           and not exists (select 1 from public.competitions c where c.scope = 'league' and c.league_id = l.id
+                                             and c.period_type = e.period_type and c.period_start = e.period_start)))
       order by 2, 1`,
     [today],
   );
@@ -29,8 +32,19 @@ export async function finalizeCompetitions(pool: Pool, opts: { today?: string } 
     const c = await pool.connect();
     try {
       await c.query("begin");
-      // Global, then each league; each is skipped if already finalized or empty.
-      const scopes = await c.query(`select null::uuid as league_id union all select id from public.leagues where deleted_at is null`);
+      // Global, then only leagues with a member who played in this period and no result yet.
+      const scopes = await c.query(
+        `select null::uuid as league_id
+          where not exists (select 1 from public.competitions c where c.scope = 'global' and c.period_type = $1 and c.period_start = $2)
+         union all
+         select distinct m.league_id from public.leaderboard_entries e
+           join public.league_members m on m.user_id = e.user_id
+           join public.leagues l on l.id = m.league_id and l.deleted_at is null
+          where e.period_type = $1 and e.period_start = $2 and (e.graded > 0 or e.points <> 0)
+            and not exists (select 1 from public.competitions c where c.scope = 'league' and c.league_id = m.league_id
+                              and c.period_type = $1 and c.period_start = $2)`,
+        [p.period_type, p.period_start],
+      );
       for (const { league_id } of scopes.rows as Array<{ league_id: string | null }>) {
         const entrants = await c.query(
           `select e.user_id, e.points, e.graded, e.correct, rank() over (order by e.points desc)::int as rank

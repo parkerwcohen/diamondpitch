@@ -40,11 +40,11 @@ export async function afterSettlement(
     }
   }
 
-  // Achievements and today's challenges for everyone whose pick was just graded (each awarded/notified once).
-  const graded = [...new Set(deltas.map((d) => d.userId))].sort();
-  for (const u of graded) {
-    await c.query(`select public.check_achievements($1)`, [u]);
-    await c.query(`select public.refresh_challenges($1, $2::date)`, [u, gameDate]);
+  // Achievements and today's challenges for everyone whose pick was just graded: queued here, checked by the
+  // worker right after this transaction commits (see GameEngine.drainRetention). Each is awarded once.
+  const graded = [...new Set(deltas.map((d) => d.userId))];
+  if (graded.length) {
+    await c.query(`insert into public.retention_queue (user_id, day) select u, $2::date from unnest($1::uuid[]) u on conflict do nothing`, [graded, gameDate]);
   }
 
   // "A friend passed you" on the season board: once per passer, per friend, per day.

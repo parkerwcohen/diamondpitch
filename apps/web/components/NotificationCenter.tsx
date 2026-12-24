@@ -25,7 +25,8 @@ export function NotificationCenter() {
   }
   useEffect(() => {
     // Show what's new, then mark it read (the bold stays until you leave).
-    load(null).then(() => call("mark_notifications_read", { p_ids: null }));
+    load(null).then(() => call("mark_notifications_read", { p_ids: null }))
+      .then(() => window.dispatchEvent(new Event("dp:notifications-read"))); // the bell updates its count
   }, []);
   return (
     <div className="space-y-3">

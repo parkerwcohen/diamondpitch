@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { makePool } from "@dp/worker";
+import { bearer, serviceClient } from "@/lib/server-admin";
 
 export const runtime = "nodejs";
-const pool = makePool();
 
 /**
  * Delete my account. The ledger is append-only (league and leaderboard history must
@@ -11,23 +9,20 @@ const pool = makePool();
  * Needs SUPABASE_SERVICE_ROLE_KEY on the server; never exposed to the browser.
  */
 export async function POST(req: Request) {
-  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const token = bearer(req);
   const body = (await req.json().catch(() => ({}))) as { confirm?: string };
   if (!token) return NextResponse.json({ ok: false, reason: "not_authenticated" }, { status: 401 });
   if (body.confirm !== "DELETE") return NextResponse.json({ ok: false, reason: "confirmation_required" }, { status: 400 });
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return NextResponse.json({ ok: false, reason: "not_configured" }, { status: 500 });
+  const admin = serviceClient();
+  if (!admin) return NextResponse.json({ ok: false, reason: "not_configured" }, { status: 500 });
 
-  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return NextResponse.json({ ok: false, reason: "not_authenticated" }, { status: 401 });
   const id = data.user.id;
 
-  await pool.query(`select public.anonymize_profile($1)`, [id]);
-  await pool.query(
-    `insert into public.audit_log (actor, action, entity, entity_id, details) values ($1, 'account_deleted', 'user', $1, '{}')`,
-    [id],
-  );
+  const anon = await admin.rpc("anonymize_profile", { p_user: id });
+  if (anon.error) return NextResponse.json({ ok: false, reason: "failed" }, { status: 500 });
+  await admin.from("audit_log").insert({ actor: id, action: "account_deleted", entity: "user", entity_id: id, details: {} });
   const upd = await admin.auth.admin.updateUserById(id, {
     email: `deleted-${id}@deleted.invalid`,
     email_confirm: true,

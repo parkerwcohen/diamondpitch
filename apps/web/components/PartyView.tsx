@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
+import { jitter, listen } from "@/lib/realtime";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OUTCOME_WORDS } from "@/lib/notifications";
 import { call, errorText } from "@/lib/social";
-import { supabase } from "@/lib/supabase";
 import { Avatar } from "./Avatar";
 import { Reactions, type ReactionSummary } from "./Reactions";
 import { Segmented } from "./Segmented";
@@ -51,17 +51,16 @@ export function PartyView({ id }: { id: string }) {
   // Live: new/deleted messages, party changes (chat toggled, ended), and every at-bat change in the game.
   useEffect(() => {
     if (!party?.gameId) return;
-    const sb = supabase();
     let t: ReturnType<typeof setTimeout> | null = null;
     const soon = (fn: () => void) => { if (t) clearTimeout(t); t = setTimeout(fn, 250); };
-    const ch = sb.channel(`party-${id}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "party_messages", filter: `party_id=eq.${id}` }, () => soon(() => { loadMessages(); loadParty(); })) // joins/leaves/mutes post a system message
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "watch_parties", filter: `id=eq.${id}` }, () => loadParty())
-      .on("postgres_changes", { event: "*", schema: "public", table: "at_bats", filter: `game_id=eq.${party.gameId}` }, () => loadGame())
-      .subscribe();
+    const stopParty = listen(`party:${id}`, {
+      message: () => soon(() => { loadMessages(); loadParty(); }), // joins/leaves/mutes post a system message
+      party: () => loadParty(),
+    });
+    const stopGame = listen(`game:${party.gameId}`, { at_bat: () => jitter(loadGame, 800) });
     // Other fans' picks aren't broadcast (they're private until lock), so refresh the "who has picked" list while an at-bat is open.
     const poll = setInterval(() => { if (document.visibilityState === "visible") { loadGame(); loadMessages(); loadParty(); } }, 5000);
-    return () => { sb.removeChannel(ch); clearInterval(poll); if (t) clearTimeout(t); };
+    return () => { stopParty(); stopGame(); clearInterval(poll); if (t) clearTimeout(t); };
   }, [id, party?.gameId, loadMessages, loadParty, loadGame]);
 
   if (missing) return (

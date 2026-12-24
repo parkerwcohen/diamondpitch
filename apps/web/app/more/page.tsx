@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLink } from "@/components/AdminLink";
 
 export const metadata = { title: "More · Diamond Pitch" };
 
@@ -28,6 +29,7 @@ export default function MorePage() {
           </li>
         ))}
       </ul>
+      <AdminLink />
       <p className="text-center text-[11px] text-muted">Diamond Pitch is free to play. Virtual points only. No real money, ever.</p>
     </div>
   );

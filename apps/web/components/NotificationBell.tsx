@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
+import { listen } from "@/lib/realtime";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ensureSession, supabase } from "@/lib/supabase";
+import { ensureSession } from "@/lib/supabase";
 import { call } from "@/lib/social";
 
 /** Header bell with the unread count; updates live when a notification arrives. */
@@ -15,18 +16,16 @@ export function NotificationBell() {
   }, []);
   useEffect(() => { if (!path?.startsWith("/s/")) load(); }, [load, path]);
   useEffect(() => {
-    let ch: ReturnType<ReturnType<typeof supabase>["channel"]> | null = null;
+    let stop: (() => void) | null = null;
     let alive = true;
     if (window.location.pathname.startsWith("/s/")) return;
     ensureSession().then((uid) => {
-      if (!alive) return;
-      ch = supabase().channel(`notes-${uid}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, () => load())
-        .subscribe();
+      if (alive) stop = listen(`user:${uid}`, { notification: () => load() });
     }).catch(() => {});
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
-    return () => { alive = false; window.removeEventListener("focus", onFocus); if (ch) supabase().removeChannel(ch); };
+    window.addEventListener("dp:notifications-read", onFocus);
+    return () => { alive = false; window.removeEventListener("focus", onFocus); window.removeEventListener("dp:notifications-read", onFocus); stop?.(); };
   }, [load]);
   if (path?.startsWith("/s/")) return null; // public share pages: don't create a guest account just for viewing
   return (

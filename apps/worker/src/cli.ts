@@ -7,6 +7,9 @@
  *   npm run worker -- competitions                         freeze daily/weekly/season winners once their games are final
  *   npm run worker -- push [--watch]                       send queued web push notifications (needs VAPID_* env)
  *   npm run worker -- vapid-keys                           print a new VAPID key pair for web push
+ *   npm run worker -- serve                                production: follow every game today, push, admin voids, competitions
+ *   npm run worker -- admin [--watch]                      carry out void requests from the admin screen
+ *   npm run worker -- grant-admin --user <name> [--role moderator]   make a fan an admin (first admin)
  * Options: --from <atBatIndex>  --pregame <seconds>  --run <id>  --outage <atBatIndex>:<seconds>
  */
 import { parseArgs } from "node:util";
@@ -19,6 +22,8 @@ import { reconcile } from "./reconcile";
 import { finalizeCompetitions } from "./competitions";
 import { sendPendingPush, vapidSender } from "./push";
 import webpush from "web-push";
+import { grantAdmin, processAdminCommands } from "./admin";
+import { Supervisor } from "./serve";
 
 async function main() {
   const [cmd = "help", ...rest] = process.argv.slice(2);
@@ -28,12 +33,14 @@ async function main() {
       game: { type: "string" }, speed: { type: "string", default: "30" }, from: { type: "string" },
       pregame: { type: "string", default: "10" }, run: { type: "string" }, date: { type: "string" }, outage: { type: "string" },
       repair: { type: "boolean", default: false }, watch: { type: "boolean", default: false },
+      user: { type: "string" }, role: { type: "string", default: "admin" },
     },
   });
   const pool = makePool();
   const engine = new GameEngine(pool, {
     odds: defaultOddsProvider(),
     log: (m, x) => console.log(`[engine] ${m}`, x ?? ""),
+    backgroundRetention: cmd === "serve" || cmd === "live",
   });
 
   try {
@@ -48,6 +55,28 @@ async function main() {
       const k = webpush.generateVAPIDKeys();
       console.log(`VAPID_PUBLIC_KEY=${k.publicKey}\nVAPID_PRIVATE_KEY=${k.privateKey}\nVAPID_SUBJECT=mailto:you@example.com\nNEXT_PUBLIC_VAPID_PUBLIC_KEY=${k.publicKey}`);
       console.log("Keep the private key secret (server env only). Never commit it.");
+      return;
+    }
+    if (cmd === "serve") {
+      let push;
+      try { push = vapidSender(); } catch (err) { console.log(`[serve] ${(err as Error).message}`); }
+      const sup = new Supervisor({ pool, engine, fetchSchedule, sourceFor: (pid) => new MlbLiveSource(pid), push });
+      const stop = () => { console.log("[serve] stopping"); sup.stop(); };
+      process.on("SIGINT", stop); process.on("SIGTERM", stop);
+      await sup.run();
+      return;
+    }
+    if (cmd === "admin") {
+      do {
+        const r = await processAdminCommands(pool, engine);
+        if (r.done + r.failed) console.log(`admin voids: ${r.done} done, ${r.failed} failed`);
+        if (values.watch) await new Promise((res) => setTimeout(res, 3000));
+      } while (values.watch);
+      return;
+    }
+    if (cmd === "grant-admin") {
+      if (!values.user || !["admin", "moderator"].includes(values.role!)) throw new Error("--user <username> [--role admin|moderator] is required");
+      console.log((await grantAdmin(pool, values.user, values.role as "admin" | "moderator")) ? `${values.user} is now ${values.role}` : `no fan named ${values.user}`);
       return;
     }
     if (cmd === "push") {
@@ -96,7 +125,7 @@ async function main() {
     } else if (cmd === "live") {
       source = new MlbLiveSource(values.game);
     } else {
-      console.log("commands: replay | live | schedule | reconcile | competitions | push | vapid-keys");
+      console.log("commands: serve | replay | live | schedule | reconcile | competitions | push | admin | grant-admin | vapid-keys");
       return;
     }
 

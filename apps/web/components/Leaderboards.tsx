@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { listen } from "@/lib/realtime";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ensureSession, supabase } from "@/lib/supabase";
+import { ensureSession } from "@/lib/supabase";
 import { call, errorText, PERIODS, type Board, type Period } from "@/lib/social";
 import { Segmented } from "./Segmented";
 import { LeaderboardTable } from "./LeaderboardTable";
@@ -17,18 +18,13 @@ export const compLabel = (c: Comp) =>
 export function useSettlementRefresh(refresh: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const sb = supabase();
-    const ch = sb.channel(`settlements-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "at_bats" }, (p) => {
-        const state = (p.new as { state?: string }).state;
-        if (state !== "SETTLED" && state !== "VOIDED") return;
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(refresh, 1500);
-      })
-      .subscribe();
+    const stop = listen("scores", { settled: () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(refresh, 1500 + Math.random() * 1500); // spread the reload across phones
+    } });
     const onFocus = () => document.visibilityState === "visible" && refresh();
     document.addEventListener("visibilitychange", onFocus);
-    return () => { sb.removeChannel(ch); document.removeEventListener("visibilitychange", onFocus); if (timer.current) clearTimeout(timer.current); };
+    return () => { stop(); document.removeEventListener("visibilitychange", onFocus); if (timer.current) clearTimeout(timer.current); };
   }, [refresh]);
 }
 
