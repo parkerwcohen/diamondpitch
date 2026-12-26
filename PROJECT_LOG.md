@@ -62,8 +62,14 @@ A mobile-first web app where fans predict the result of every MLB at-bat (Strike
 - 2026-12-24: Game recaps rebuilt as joins: ending a 2,000-fan game went from 45 seconds to 0.4.
 - 2026-12-24: The worker needs an always-on host (not Vercel). `npm run worker -- serve` follows the day's games by itself.
 
+- 2026-12-26: Future sports: every sport is a short market that opens, locks on a feed event and settles to 2–8 outcomes. A sport plugs in its outcomes, state machine, result codes, odds model, data adapter and a Game Center panel; the ledger, lock rules, leaderboards, social and admin stay shared.
+- 2026-12-26: `checkSportModule` is the bar any new sport must pass before shipping (settles exactly once, ignores duplicates, versioned corrections, provider lock time, no reopening). Baseball passes it.
+- 2026-12-26: One pricing rule for all sports (`priceOutcomes`), proven identical to live baseball pricing.
+- 2026-12-26: Database generalization is planned as additive steps (sports + outcomes tables, a markets view, then a markets table) with reconcile before and after; nothing is dropped without approval. Not built.
+- 2026-12-26: Recommended next sport: NFL "Next Play" (clean pre-snap lock) over NBA (possessions too fast for feed delay). Needs licensed data first.
+
 ## Status
-Phase 8 (admin tools, security review, 10,000-fan load test, deploy prep) done and tested: see `docs/PHASE8_REPORT.md`, `docs/SECURITY_REVIEW.md` and `docs/DEPLOY.md`. Nothing is deployed. Earlier phases: `docs/PHASE7_REPORT.md` and before.
+All 9 phases done. Phase 9 (architecture for future sports, plus the tested sport-module contract): see `docs/PHASE9_ARCHITECTURE.md`. Phase 8: `docs/PHASE8_REPORT.md`. Nothing is deployed.
 
 ## Known issues to check before launch
 - Data licensing: the free MLB feeds are not licensed for commercial use (blocks a commercial launch).
@@ -71,4 +77,4 @@ Phase 8 (admin tools, security review, 10,000-fan load test, deploy prep) done a
 - Watch one real live game to confirm how fast MLB updates the due-up batter after each play (the logic is tested on recorded and hand-built feeds only).
 
 ## Next step
-Deploy (needs your go-ahead and accounts: Supabase, Vercel, a worker host), or Phase 9: architecture for future sports.
+Deploy a free private beta (needs your go-ahead and free Supabase/Vercel accounts plus a ~$7/month worker host), or keep polishing. A second sport waits on licensed data.

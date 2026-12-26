@@ -3,14 +3,14 @@
 Predict every MLB at-bat (Strikeout · Walk · In-Play Out · Hit · Home Run) at player-specific odds.
 **Free to play. Virtual points only. No real money, ever.**
 
-**Status:** Phase 8 (admin tools, security review, load test, deploy prep) done. Not deployed yet: see `docs/DEPLOY.md`. History in `PROJECT_LOG.md` and `docs/`.
+**Status:** All planned phases done (Phase 9: architecture for future sports in `docs/PHASE9_ARCHITECTURE.md`). Not deployed yet: see `docs/DEPLOY.md`. History in `PROJECT_LOG.md` and `docs/`.
 
 ## What's here
 
 ```
 apps/web          Next.js 16 PWA: Games, Live Game Center, Leaderboards, Leagues, Watch parties, Friends, Notifications (mobile-first)
 apps/worker       Node worker: ingests a live or replayed game, runs the at-bat engine, nightly reconcile
-packages/core     Sport-agnostic interfaces (for future NFL/NBA modes)
+packages/core     Sport-agnostic contract: SportModule, shared pricing rule, conformance check for new sports
 packages/baseball Settlement mapping, at-bat state machine, grading + ledger math
 packages/odds     Pricing (10 × 0.90 / p, clamped), odds model v1, backtest metrics
 packages/providers MLB Stats API adapter, live poller, replay feed, Baseball Savant + weather parsers
